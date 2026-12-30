@@ -629,8 +629,8 @@ body{margin:0;background:var(--k-bg);color:var(--k-ink);font:400 16px/1.6 var(--
 :is(#dock,#cdock,#ldock,#hdock,#mdock):not(.dragging) a{cursor:pointer}:is(#dock,#cdock,#ldock,#hdock,#mdock).dragging,:is(#dock,#cdock,#ldock,#hdock,#mdock).dragging a{cursor:grabbing}
 @media(min-width:760px) and (max-width:1119px){:is(#dock,#cdock,#ldock,#hdock,#mdock) .row svg,:is(#dock,#cdock,#ldock,#hdock,#mdock) .ink svg{display:none}:is(#dock,#cdock,#ldock,#hdock,#mdock) :is(a,.tab){padding:0 14px}:is(#dock,#cdock,#ldock,#hdock,#mdock){font-size:14px}}
 @media(max-width:759px){
-  :is(#dock,#cdock,#ldock,#hdock,#mdock){bottom:max(12px,env(safe-area-inset-bottom));height:62px;font-size:11px}
-  :is(#dock,#cdock,#ldock,#hdock,#mdock) .row,:is(#dock,#cdock,#ldock,#hdock,#mdock) .ink,.lens{height:54px}:is(#dock,#cdock,#ldock,#hdock,#mdock) :is(a,.tab){flex-direction:column;justify-content:center;gap:3px;width:min(66px,18vw);height:54px;padding:0;border-radius:20px}.lens{border-radius:20px}
+  :is(#dock,#cdock,#ldock,#hdock,#mdock){bottom:max(12px,env(safe-area-inset-bottom));height:62px;font-size:11px;width:min(384px,100vw - 20px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  :is(#dock,#cdock,#ldock,#hdock,#mdock) .row,:is(#dock,#cdock,#ldock,#hdock,#mdock) .ink,.lens{height:54px}:is(#dock,#cdock,#ldock,#hdock,#mdock) :is(a,.tab){flex-direction:column;justify-content:center;gap:3px;flex:1 0 auto;min-width:0;height:54px;padding:0 4px;border-radius:20px}.lens{border-radius:20px}
   :is(#dock,#cdock,#ldock,#hdock,#mdock) i{display:none}
 }
 /* room for the switcher at the foot of every pinned scene */
@@ -1036,7 +1036,7 @@ html.case #up{visibility:hidden!important}
 @media(max-width:759px){
   .tablets .shot{width:74vw}.tablets>div>div{display:contents}
   :is(#cdock,#ldock,#hdock,#mdock){left:calc(50% + 31px)}:is(#cdock,#ldock,#hdock,#mdock) .bk{width:54px;height:62px;border-radius:26px;right:calc(100% + 8px)}
-  :is(#cdock,#ldock,#hdock,#mdock) :is(a,.tab){width:min(56px,14.4vw)!important}
+  :is(#cdock,#ldock,#hdock,#mdock){width:min(322px,100vw - 82px)}:is(#cdock,#ldock,#hdock,#mdock) :is(a,.tab){padding:0 3px;min-width:38px}
 }
 @media(max-width:599px){
   :is(#case,#love,#hrms,#mind) h1{font-size:min(13.4vw,64px)}:is(#case,#love,#hrms,#mind) .top .photo{aspect-ratio:1.25;border-radius:22px}:is(#case,#love,#hrms,#mind) #c-end .photo{aspect-ratio:1.4;border-radius:22px}
@@ -2382,7 +2382,10 @@ const bend=lens.querySelector('.bend');bend.append(ink);
   g.putImageData(p,0,0);const f=document.querySelector('#lensGlass feImage');f.setAttribute('href',c.toDataURL())}
 const warp=document.querySelector('#lensGlass feDisplacementMap');
 let at=0,goal=null,x=0,w=0,vx=0,vw=0,raf=0,last=0,shown=false,drag=null,box=[],lift=0,H=0;
-const measure=()=>{box=tabs.map(t=>({x:t.offsetLeft,w:t.offsetWidth}));H=row.offsetHeight;ink.style.width=row.offsetWidth+'px';ink.style.height=H+'px';if(goal!==null&&box[at]){x=box[at].x;w=box[at].w;vx=vw=0;draw()}};
+/* phones with enlarged text: the words shrink just enough to stay inside the bar */
+const fit=()=>{bar.style.fontSize='';if(innerWidth>=760)return;for(let i=0;i<3&&row.scrollWidth>row.clientWidth+1;i++)bar.style.fontSize=(parseFloat(getComputedStyle(bar).fontSize)*Math.max(.6,(row.clientWidth-tabs.length*4)/row.scrollWidth)).toFixed(2)+'px'};
+const measure=()=>{fit();const x0=tabs[0].offsetLeft;box=tabs.map(t=>({x:t.offsetLeft-x0,w:t.offsetWidth}));[...ink.children].forEach((t,i)=>{t.style.flex='none';t.style.boxSizing='border-box';t.style.width=box[i].w+'px'});      // the bright copy always has the widths of the real one
+  H=row.offsetHeight;ink.style.width=row.offsetWidth+'px';ink.style.height=H+'px';if(goal!==null&&box[at]){x=box[at].x;w=box[at].w;vx=vw=0;draw()}};
 function draw(){
   const s=lift,sx=1+.13*s,sy=1+.17*s;
   lens.style.width=w.toFixed(2)+'px';lens.style.transform=`translate3d(${x.toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
