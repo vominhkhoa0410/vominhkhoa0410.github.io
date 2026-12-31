@@ -688,6 +688,8 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 .flat .ease{display:none}
 @media(max-width:759px){#s-welcome>.ease{display:none}}
 @media(max-width:1399px){.fbase{padding-right:66px;gap:10px}.fbase>span{max-width:18ch;line-height:1.4}}
+/* the still photo of the kitten: its height follows its width (without this it is stretched wherever the live kitten is missing) */
+#s-welcome .cat img,.den .cat img{height:auto}
 
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
@@ -3172,6 +3174,7 @@ const plates=()=>{
   const ready=()=>{clearTimeout(timer);timer=setTimeout(()=>self.requestIdleCallback?requestIdleCallback(next,{timeout:600}):next(),120)};
   let rs=0;new ResizeObserver(()=>{if(!W)return;clearTimeout(rs);rs=setTimeout(()=>{if(sky.clientWidth!==W||(scene?.clientHeight||H)!==H)size()},120)}).observe(sky);
   sky.classList.add('live','plates');size();return{lay,round}};
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!cv.isConnected||still)return;draw=null;cancelAnimationFrame(raf);raf=0;calm();if(!P)sky.classList.remove('live')});      // the phone took the graphics memory back: go on with the painted light
 const calm=()=>{if(P||still)return;try{P=plates()}catch(e){console.error(e);P=null}if(P){draw=null;cancelAnimationFrame(raf);raf=0;cv.remove();gl?.getExtension('WEBGL_lose_context')?.loseContext();if(awake)P.lay()}};
 if(self.LITE?.on&&!still&&gl)calm();
 if(gl&&!P)try{
@@ -3290,7 +3293,7 @@ const box=(el,root)=>{let x=0,y=0,e=el;while(e&&e!==root){x+=e.offsetLeft;y+=e.o
 let fits=false,pile=null;
 const DIR=window.DIR={
   before(){
-    W=document.documentElement.clientWidth;H=flat?innerHeight:opening.clientHeight;W0=flat?0:H;clear();
+    W=document.documentElement.clientWidth;H=(flat?innerHeight:opening.clientHeight)||innerHeight||700;W0=flat?0:H;clear();
     fits=!flat&&stage.offsetHeight<=H+2&&W>=861},
   expLead:()=>fits?(LEN.gather+SLACK)*H:0,
   expTail:()=>flat?0:(LEN.fold+SLACK)*H,
@@ -3513,7 +3516,7 @@ function gallery(y){
     kitTo=80-58*io(part(r,0,.38))-22*io(part(r,.6,1));
     once('kitPeek',r>.3,()=>KITTEN.look(.55,-.25),()=>{});once('kitUp',r>.92,()=>{KITTEN.look(0,.1);KITTEN.hello()},()=>{});
     if(!KITTEN.live)catEl.style.transform=`translate3d(0,${kitTo}%,0)`;
-    else KITTEN.nudge(clamp((y-lastY)/H*5,-.7,.7))}
+    else KITTEN.nudge(clamp((y-lastY)/H*5||0,-.7,.7))}
   lastY=y}
 KITTEN.frame=dt=>{      // a soft spring between the scroll and the kitten, so it hops up instead of sliding
   if(SHOW.welcome||flat)return;for(let i=0;i<3;i++){const h=dt/3;kitV+=((kitTo-kitY)*95-kitV*12)*h;kitY+=kitV*h}
@@ -3843,6 +3846,7 @@ function layout(){
   dirty=true; pattern();
 }
 function pattern(){
+  if(!Number.isFinite(glow[0]+glow[1]+near[0]+near[1])){near=[-999,-999];glow=[-999,-999];dirty=true}
   glow[0]+=(near[0]-glow[0])*.12; glow[1]+=(near[1]-glow[1])*.12;
   if(!dirty&&Math.hypot(near[0]-glow[0],near[1]-glow[1])<.4) return; dirty=false;
   g2.clearRect(0,0,PW,PH); g2.lineWidth=2; g2.lineCap='round';
@@ -3860,8 +3864,9 @@ let last=-1e9, happy=0, lid=0, pupil=.92, close=0, blinkAt=1800, blinkT=1, slow=
 const ear=[{a:0,v:0,t:0},{a:0,v:0,t:0}]; let earAt=2500;
 const blink=(s=false)=>{blinkT=0; slow=s};
 function lookAt(x,y){
+  if(!Number.isFinite(x+y))return false;
   const r=cat.getBoundingClientRect(), nx=r.left+r.width*.527, ny=r.top+r.height*.555;
-  tgt.x=Math.tanh((x-nx)/(r.width*.58)); tgt.y=Math.tanh((y-ny)/(r.height*.66)); last=performance.now();
+  if(!(r.width>1&&r.height>1))return false; tgt.x=Math.tanh((x-nx)/(r.width*.58)); tgt.y=Math.tanh((y-ny)/(r.height*.66)); last=performance.now();
   const d=Math.hypot((x-nx)/r.width,(y-ny)/r.width); close=clamp(1.15-d*2.6,0,1);
   return Math.hypot((x-nx)/(r.width*.25),(y-ny+r.height*.1)/(r.height*.34))<1;
 }
@@ -3879,8 +3884,10 @@ document.addEventListener('focusin',e=>{if(!here())return;const r=e.target.getBo
 window.KITTEN=Object.assign(window.KITTEN||{},{pet(){happy=1;sniffT=0},hello(){blink();sniffT=0;ear.forEach((e,i)=>e.v+=i?5:-5)},      // hello: a blink, a sniff and a flick of the ears
   nudge(v){head.vy+=v;wind.vy+=v*30},look(x,y){tgt.x=x;tgt.y=y;close=0;last=performance.now()-2400}});
 /* ================= WebGL ================= */
+let dead=false; const freshPaws=()=>{if(!document.hidden){dirty=true;pattern()}};
+document.addEventListener('visibilitychange',freshPaws);addEventListener('pageshow',freshPaws);pc.addEventListener('contextrestored',freshPaws);
 async function start(){
-  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true}); if(!gl) return;
+  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:false,stencil:false}); if(!gl||gl.isContextLost()) return;
   const get=async u=>{const [h,b]=u.split(/,(.*)/s),raw=atob(b),n=new Uint8Array(raw.length);for(let i=0;i<n.length;i++)n[i]=raw.charCodeAt(i);return new Response(n,{headers:{'content-type':h.slice(5).split(';')[0]}})};
   const pic=async u=>createImageBitmap(await (await get(u)).blob(),{premultiplyAlpha:'premultiply'});
   await need('cat3d');
@@ -3936,6 +3943,10 @@ async function start(){
   const ease=(dt,k)=>1-Math.exp(-dt*k);
   const step=(now,dt)=>{
     const still=calm.matches, T=now/1000;
+    for(const o of [tgt,aim,head,eyes,wind,dart])for(const k in o)if(!Number.isFinite(o[k]))o[k]=0;
+    for(const e of ear)for(const k in e)if(!Number.isFinite(e[k]))e[k]=0;
+    if(!Number.isFinite(happy))happy=0; if(!Number.isFinite(lid))lid=0; if(!Number.isFinite(pupil))pupil=.92; if(!Number.isFinite(blinkT))blinkT=1; if(!Number.isFinite(sniffT))sniffT=9; if(!Number.isFinite(tilt))tilt=0;
+    for(const k of ['x','y']){head[k]=clamp(head[k],-1.3,1.3);head['v'+k]=clamp(head['v'+k],-14,14)} head.r=clamp(head.r,-.4,.4);
     if(now-last>3200&&!still&&now>wanderAt){tgt.x=rnd(-.75,.75); tgt.y=rnd(-.4,.42); close=0; wanderAt=now+rnd(1500,4200); if(Math.random()<.4) blink()}
     // The eyes jump first. The head only follows once the gaze has moved far enough, like a real cat.
     if(Math.hypot(tgt.x-aim.x,tgt.y-aim.y)>.07||now-last>400){aim.x+=(tgt.x-aim.x)*ease(dt,14); aim.y+=(tgt.y-aim.y)*ease(dt,14)}
@@ -3977,8 +3988,10 @@ async function start(){
   };
   document.addEventListener('visibilitychange',()=>{times=[]});
   const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting; times=[]}); io.observe(cat);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cat.classList.remove('live');cv.style.visibility='hidden';KITTEN.live=false;KITTEN.wake=()=>{};if(!window.mo?.end&&KITFILM.can){document.documentElement.classList.add('kitfilm');KITFILM.start()}},{once:true});
+  cv.addEventListener('webglcontextrestored',()=>{if(KITFILM.on||window.mo?.end)return;ro.disconnect();io.disconnect();cv.style.visibility='';start().catch(()=>{})},{once:true});
   let t0,run=true; window.mo={draw,hold:false,step,get quality(){return q}};
-  const loop=now=>{if(window.mo.end)return;if(!SHOW.welcome&&!SHOW.foot){run=false;return}const ms=now-t0, dt=clamp(ms/1000,.001,.05); t0=now; if(!window.mo.hold&&(seen||SHOW.foot)&&!self.loading){watch(ms); step(now,dt); if(SHOW.welcome)pattern(); KITTEN.frame?.(dt)} requestAnimationFrame(loop)};
+  const loop=now=>{if(window.mo.end||gl.isContextLost())return;if(!SHOW.welcome&&!SHOW.foot){run=false;return}const ms=now-t0, dt=clamp(ms/1000,.001,.05); t0=now; if(!window.mo.hold&&(seen||SHOW.foot)&&!self.loading){watch(ms); step(now,dt); if(SHOW.welcome)pattern(); KITTEN.frame?.(dt)} requestAnimationFrame(loop)};
   if(LITE.on&&KITFILM.can)return;
   KITTEN.live=true; KITTEN.wake=()=>{if(!run){run=true;times=[];requestAnimationFrame(n=>{t0=n;loop(n)})}};
   requestAnimationFrame(n=>{t0=n; step(n,.016); cat.classList.add('live'); requestAnimationFrame(loop)});
