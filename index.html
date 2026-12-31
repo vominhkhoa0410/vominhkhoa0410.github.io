@@ -672,6 +672,7 @@ html:not(.flat) #s-welcome{background:#2153e9}      /* what shows below the scen
 /* the welcome page is gone once it is out of sight: Safari takes the colour of its toolbar from whatever is fixed to the edges */
 html:not(.flat) #s-welcome.off{height:0;top:50%}
 #about .act.go{pointer-events:none}      /* the arrow lets the press through to the link of its card */
+#s-welcome #stage{touch-action:pan-y pinch-zoom}      /* a finger may swipe the page on, not only pet the kitten */
 
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
@@ -3280,6 +3281,16 @@ $('#go').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();KIT
   const go=n=>{if(id!==ride){riding=false;return}const t=clamp((n-t0)/ms),k=t<.5?8*t**4:1-(-2*t+2)**4/2;      // slow, quick, slow
     to(from*(1-k));if(t<1)return requestAnimationFrame(go);riding=false;cur=0;render(0);$('#nav .logo').focus({preventScroll:true})};
   requestAnimationFrame(go)});
+
+/* phones and tablets: a swipe carries the welcome page over to the hero, or back. When the finger is gone and the page has come to rest between the two, it finishes the way it was going */
+if(!flat){let down=false,touched=false,y0=0,rest=0;
+  const settle=()=>{const y=sy();if(down||!touched||riding||!T||y<=-W0+1||y>=-1)return;
+    const d=y-y0,goal=Math.abs(d)>W0*.06?(d>0?0:-W0):(y>-W0/2?0:-W0),id=++ride,t0=performance.now(),ms=420+620*Math.abs(goal-y)/W0;riding=true;
+    const go=n=>{if(id!==ride){riding=false;return}const t=clamp((n-t0)/ms);to(goal+(y-goal)*(1-t)**3);if(t<1)return requestAnimationFrame(go);riding=false;touched=false};requestAnimationFrame(go)};
+  const wait=()=>{clearTimeout(rest);if(touched&&!down&&!riding&&sy()<0)rest=setTimeout(settle,90)};
+  addEventListener('touchstart',()=>{down=touched=true;y0=sy();clearTimeout(rest)},{passive:true,capture:true});
+  for(const e of['touchend','touchcancel'])addEventListener(e,x=>{down=x.touches.length>0;wait()},{passive:true,capture:true});
+  addEventListener('scroll',wait,{passive:true})}
 
 /* undo every inline change, so measuring sees the true layout */
 function clear(){for(const e of [deck,head,fx.fig,fx.title,fx.list,...fx.items,ghost,stage,home,fx.words,fx.role])e.style.transform='';head.style.translate=deck.style.translate=deck.style.rotate=view.style.perspective='';for(const e of deck.querySelectorAll('.slide'))e.style.translate=e.style.rotate='';flowPin.style.transform='';deck.style.transform='';deck.style.opacity=deck.style.filter=''}
