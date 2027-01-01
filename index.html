@@ -3495,21 +3495,21 @@ function render(y){
   if(t.gather!=null){
     const r=part(y,t.gather,t.exp);
     if(SHOW.about){
-      const a=io(part(r,0,.3)),up=inn(part(r,.01,.37));
+      const a=io(part(r,0,.22)),up=inn(part(r,.01,.35));
       fx.h2.style.transform=fx.bio.style.transform=r?`translateY(${-a*H*.14}px)`:'';fx.h2.style.filter=fx.bio.style.filter=r?`opacity(${1-a})`:'';
-      const pull=fx.gl.isConnected?[fx.gl,fx.hit]:[$('#ab-slot')];for(const e of pull)e.style.translate=r?`0 ${-up*H*1.25}px`:'';fx.hit.style.pointerEvents=r>.25?'none':'';
-      const g=io(part(r,.1,.34)),n=fx.items.length,{row}=rect;
+      const pull=fx.gl.isConnected?[fx.gl,fx.hit]:[$('#ab-slot')];for(const e of pull)e.style.translate=r?`0 ${-up*H*1.25}px`:'';fx.hit.style.pointerEvents=r>.18?'none':'';
+      const g=io(part(r,.02,.19)),n=fx.items.length,{row}=rect;
       fx.items.forEach((e,i)=>{e.style.transform=r?`translateX(${((n-1)/2-i)*20*g}px) scale(${1+.0*g})`:''});
-      fx.list.style.filter=r?`opacity(${1-io(part(r,.22,.4))})`:'';
+      fx.list.style.filter=r?`opacity(${1-io(part(r,.08,.2))})`:'';
     }
-    const g=part(r,.18,.46),e=inOut(g),{row,card:c}=rect,vis=r>.18&&r<1;
+    const g=part(r,.22,.46),e=inOut(g),{row,card:c}=rect,vis=r>.19&&r<1;
     /* the scene that can still be seen is the one that can be pressed: About Me until its cards have all but faded */
-    {const over=r>.34;stage.style.pointerEvents=over?'none':'';view.style.pointerEvents=over?'':'none'}
+    {const over=r>.18;stage.style.pointerEvents=over?'none':'';view.style.pointerEvents=over?'':'none'}
     ghost.style.visibility=vis?'visible':'hidden';
     if(vis){const set=(k,v)=>ghost.style.setProperty(k,v+'px');set('--x',mix(row.x+30,c.x,e));set('--y',mix(row.y,c.y,e));set('--w',mix(row.w-60,c.w,e));set('--h',mix(row.h,c.h,e));
       {const w=mix(row.w-60,c.w,e),h=mix(row.h,c.h,e),x=mix(row.x+30,c.x,e),yy=mix(row.y,c.y,e);set('--gx',x-w*.04);set('--gy',yy+h*.62);ghost.style.setProperty('--gw',w*1.08/100);ghost.style.setProperty('--gh',h*.62/100)}
-      ghost.style.opacity=Math.min(part(r,.18,.28),1-part(r,.44,.56))}
-    if(SHOW.exp){deck.style.opacity=r<1?io(part(r,.37,.5)):'';if(r>.35)window.EXP?.see();else if(r<.28)window.EXP?.unsee();head.style.filter=r<1?`opacity(${part(r,.32,.46)})`:''}
+      ghost.style.opacity=Math.min(part(r,.19,.27),1-part(r,.44,.56))}
+    if(SHOW.exp){deck.style.opacity=r<1?io(part(r,.37,.5)):'';if(r>.35)window.EXP?.see();else if(r<.28)window.EXP?.unsee();head.style.filter=r<1?`opacity(${part(r,.33,.46)})`:''}
   }else if(window.EXP&&t.expTop-y<H*.75)EXP.see();
 
   if(!SHOW.exp&&pull.style.visibility==='visible')pull.style.visibility='hidden';
