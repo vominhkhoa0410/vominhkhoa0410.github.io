@@ -836,7 +836,7 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 :is(#projects,#works,#footer) .veil{display:none}
 @media(max-width:999px){
   /* projects: whole cards, picture and words together, that slide over one another */
-  #projects .pin{padding-bottom:calc(var(--vu)*30)}
+  #projects .pin{padding-bottom:calc(var(--vu)*4)}
   :is(#projects,#works,#footer) .pj{position:relative;margin-top:clamp(20px,calc(var(--vu)*4),44px);border-radius:28px;background:linear-gradient(#0d1230,#070a1e);box-shadow:0 0 0 1px #8fa6e033,0 -18px 40px #01010e99}
   #projects[data-stack] .pj{position:sticky;will-change:transform}
   :is(#projects,#works,#footer) .pj .panel{border-radius:27px 27px 20px 20px}
@@ -914,6 +914,11 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 }
 @media(max-width:350px){#projects .pj.love .say p{display:none}#projects .pj .chip{padding:7px 10px;font-size:12px}}
 @media(max-width:999px){.flat #projects .pj{margin-top:28px}}
+@media(max-width:999px){
+  #projects .rail+.pj{margin-top:clamp(24px,calc(var(--vu)*4),44px)}      /* only between the cards is there room to swipe; the first one follows its title */
+  /* the prints rise right behind the last card: the stage starts under it, and its empty top never shows. Taps still reach the card */
+  #works[data-mode=a]{margin-top:calc(var(--vu)*-38);pointer-events:none}#works[data-mode=a] :is(.wk,header){pointer-events:auto}
+}
 
 /* ===== 7. Case studies: Visitor Management System, LoveBae, HRMS, MindCare, CARIS ===== */
 /* ===== Case study. It lies over the page in its own scroller; the same moving light shines through from behind ===== */
@@ -1877,14 +1882,17 @@ self.SHOW={welcome:true,hero:false,about:false,exp:false,flow:false,foot:false}<
    but the light behind it is painted once, and the kitten and the glass blocks are films instead of being drawn live.
    Who gets it: computers without a graphics card, with a weak one, or with little memory (below); those that need too long for a test picture, or that turn out slow (sky.js);
    and whoever presses the button #ease. That choice is remembered. To look at it on any computer, add ?lite to the address (?full = never light). */
-{const q=location.search,L=[];let kept=null,was=null;try{kept=localStorage.getItem('lite');was=sessionStorage.getItem('lite')}catch(e){}
+{const q=location.search,L=[];let kept=null,was=null;try{kept=localStorage.getItem('lite');was=sessionStorage.getItem('slow')}catch(e){}
 const force=/[?&]lite/.test(q)||kept==='1',never=/[?&]full/.test(q)||(kept==='0'&&!force);
-self.LITE={on:false,why:'',ask:!never&&!force,LIMIT:8,then(f){L.push(f);if(this.on)f()},
-  go(why){if(this.on||never)return;this.on=true;this.why=why||'';document.documentElement.classList.add('lite');try{if(!force)sessionStorage.setItem('lite','1')}catch(e){}for(const f of L)f()},
-  pick(v){try{localStorage.setItem('lite',v?'1':'0');sessionStorage.removeItem('lite')}catch(e){}location.href=location.href.split(/[?#]/)[0]}};
+self.LITE={on:false,why:'',ask:!never&&!force,LIMIT:8,films:!/apple/i.test(navigator.vendor||'')&&!!document.createElement('video').canPlayType('video/webm; codecs="vp9"'),then(f){L.push(f);if(this.on)f()},
+  go(why){if(this.on||never)return;this.on=true;this.why=why||'';document.documentElement.classList.add('lite');try{if(!force)sessionStorage.setItem('slow','1')}catch(e){}for(const f of L)f()},
+  pick(v){try{localStorage.setItem('lite',v?'1':'0');sessionStorage.removeItem('slow')}catch(e){}location.href=location.href.split(/[?#]/)[0]}};
 let soft=force?'asked for':was?'slow before':'';
 if(!soft&&!never){const n=navigator,phone=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches,apple=/apple/i.test(n.vendor||'');
   if(n.deviceMemory&&n.deviceMemory<(phone?3:5))soft='little memory';else if(!apple&&n.hardwareConcurrency&&n.hardwareConcurrency<=(4)&&!/Mac/.test(n.platform||''))soft='small processor'}
+/* iPhones, iPads and Macs draw all this with ease, but their clock is too coarse and their graphics too sleepy at the start for the test picture: there only real, lasting slowness counts.
+   They cannot play see-through films either, so in their light version the kitten, the badge and the blocks stay live. Phones in general get a milder test. */
+if(/apple/i.test(navigator.vendor||''))LITE.calm=true;else if(matchMedia('(pointer:coarse)').matches)LITE.LIMIT=16;
 if(!soft)try{const g=document.createElement('canvas').getContext('webgl2'),x=g&&g.getExtension('WEBGL_debug_renderer_info');const r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';soft=!g||/swiftshader|basic render|llvmpipe|software/i.test(r)?'no graphics card':!never&&/Intel\(R\) HD Graphics|GMA|Mali-(4|T|G3|G5[12])|Adreno \(TM\) ([1-4]\d\d|5[01]\d|61\d)|PowerVR|GeForce (GT )?[2-7]\d\dM?\b|Radeon\(TM\) R[2-5]|Radeon HD/i.test(r)?'weak graphics':'';g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){soft='no graphics card'}
 if(soft)LITE.go(soft)}
 /* the heavy scripts are files beside this page, fetched only where they are used */
@@ -3214,7 +3222,7 @@ if(gl&&!P)try{
     gl.uniform4fv(u.lamp,S.lamp||[0,0,0,1,0,0,0,1]);gl.uniform3fv(u.tint,S.tint||[0,0,0,0,0,0]);
     gl.drawArrays(gl.TRIANGLES,0,3)};
   /* how long does this computer need for one picture of the light? A few are painted and timed before anything is shown; one that cannot keep up starts with the light version */
-  if(!still&&!self.LITE?.on&&self.LITE?.ask){size();S={aurora:[.5,-.6,.25],horizon:[1,.7,1.9,.5],glow:[1,.5,.1,.6],lamp:[1,.7,.5,.9,1,.3,.5,.9],tint:[1,.4,.1,.1,.3,1]};const px=new Uint8Array(4),one=()=>{const a=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
+  if(!still&&!self.LITE?.on&&self.LITE?.ask&&!LITE.calm){size();S={aurora:[.5,-.6,.25],horizon:[1,.7,1.9,.5],glow:[1,.5,.1,.6],lamp:[1,.7,.5,.9,1,.3,.5,.9],tint:[1,.4,.1,.1,.3,1]};const px=new Uint8Array(4),one=()=>{const a=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a};
     one();let best=1e9;for(let i=0;i<4&&best>LITE.LIMIT;i++)best=Math.min(best,one());S={};LITE.cost=best;if(best>LITE.LIMIT)LITE.go('slow light')}
   if(self.LITE?.on&&!still)throw 0;
   new ResizeObserver(size).observe(sky);sky.classList.add('live');size();
@@ -3226,7 +3234,7 @@ function paint(now){const dt=now-last;last=now;if(!still)t+=Math.min(dt,60)/1000
 function frame(now){raf=0;const dt=now-last;
   if(!dirty&&dt<15)return wake();                                       // at rest 60 pictures a second are plenty, even on a 120 Hz screen; while scrolling it keeps the full rate
   last=now;
-  if(dt<400&&(hard=dt>40?hard+1:Math.max(0,hard-1))>18&&self.LITE?.ask){LITE.go('slow pictures');if(P)return}      // under 25 pictures a second for a while: light version. (Browsers that save battery run at 30, which is not slow)
+  if(dt<400&&(hard=dt>40?hard+1:Math.max(0,hard-1))>(LITE.calm?60:18)&&self.LITE?.ask){LITE.go('slow pictures');if(P)return}      // under 25 pictures a second for a while: light version. (Browsers that save battery run at 30, which is not slow)
   if(dt<200){slow=dt>26?slow+1:Math.max(0,slow-.5);if(slow>40&&share>.5){slow=0;sky.lighter()}}      // a struggling computer gets fewer pixels, never fewer movements
   if(!still)t+=Math.min(dt,60)/1000;draw();dirty=false;if(!still)wake()}
 function wake(){if(draw&&awake&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
@@ -3532,7 +3540,7 @@ function even(on){const L=[...pr.querySelectorAll('.pj')].map(e=>({e,panel:e.que
 if(flat){const lay=()=>{W=document.documentElement.clientWidth;H=innerHeight;even(W<1000)};addEventListener('load',lay);addEventListener('resize',lay)}
 function stacked(on){pr.toggleAttribute('data-stack',on);
   lamps.forEach((l,i)=>{const c=l.box.closest('.pj');if(!on){c.style.top='';l.pin=null;return}
-    const h=c.offsetHeight,base=W<600?10+i*5:Math.max(30,(H-h)/2-20)+i*12;l.pin=Math.min(base,H-h-14);l.stop=pr.getBoundingClientRect().bottom+sy()-H*.3-h;c.style.top=l.pin+'px'})}
+    const h=c.offsetHeight,base=W<600?10+i*5:Math.max(30,(H-h)/2-20)+i*12;l.pin=Math.min(base,H-h-14);l.stop=pr.getBoundingClientRect().bottom+sy()-H*.04-h;c.style.top=l.pin+'px'})}
 const veils=[...document.querySelectorAll('#projects .pj')].map(e=>{const v=document.createElement('i');v.className='veil';e.append(v);return v});
 function pileUp(y){lamps.forEach((l,i)=>{const n=lamps[i+1];if(l.pin==null)return;const v=n?part(y,n.y-H*.8,n.y-n.pin):0;if(l.gone!==v){l.gone=v;veils[i].style.opacity=v*.72}})}
 function gallery(y){
@@ -3738,7 +3746,7 @@ DIR.redraw=()=>{prev=scrollY;cur=sy();render(cur)};DIR.card=i=>{if(!T)return $('
 /* Light version: the kitten is a film. Five short clips, each beginning and ending in the same pose, follow one another in random order.
    (Safari cannot show see-through films of this kind; there the live kitten stays, in its lighter form.) */
 {const FILM={"idle":"assets/cat-idle-0e1bd528.webm","left":"assets/cat-left-435f03f5.webm","right":"assets/cat-right-199d5359.webm","sniff":"assets/cat-sniff-8bf701f9.webm","happy":"assets/cat-happy-59cb0078.webm"},cat=document.getElementById('cat'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,v=document.createElement('video');
-const can=!calm&&!/apple/i.test(navigator.vendor||'')&&!!v.canPlayType('video/webm; codecs="vp9"');
+const can=!calm&&LITE.films;
 window.KITFILM={can,start(){
   if(this.on)return;this.on=true;const names=Object.keys(FILM),V=names.map(n=>{const e=document.createElement('video');e.muted=true;e.playsInline=true;e.preload='auto';e.disablePictureInPicture=true;e.setAttribute('aria-hidden','true');e.tabIndex=-1;e.className='film';e.src=FILM[n];return e});
   let now=-1,want='',raf=0,last=0,idle=0;const here=()=>(SHOW.welcome||SHOW.foot)&&!document.hidden;
@@ -4021,7 +4029,7 @@ async function start(){
     const mid=times.sort((a,b)=>a-b)[times.length>>1]; times=[];
     // no gain from the last step: the browser itself is capped (battery saver), so give the detail back
     if(before&&before<42&&mid>before*.88){q--; settled=true; size(); return}
-    if(mid>23&&q<Q.length-1){before=mid; q++; size(); if(q>2&&LITE.ask)LITE.go("slow kitten")} else before=0;
+    if(mid>23&&q<Q.length-1){before=mid; q++; size(); if(q>2&&LITE.ask&&!LITE.calm)LITE.go("slow kitten")} else before=0;
   };
   document.addEventListener('visibilitychange',()=>{times=[]});
   const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting; times=[]}); io.observe(cat);
@@ -4258,9 +4266,9 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   b.oncontextmenu = e => e.preventDefault();
 }
 
-if (LITE.on) fallback(); else {
+if (LITE.on && LITE.films) fallback(); else {
   need('badge3d').catch(() => window.BADGE || fallback());
-  LITE.then(() => { const t = setInterval(() => { if (SHOW.badge || !window.BADGE) return; clearInterval(t); if (!BADGE.end) return; BADGE.end(); hit.style.cssText = ''; fallback(); }, 400); });
+  LITE.then(() => { if (!LITE.films) return; const t = setInterval(() => { if (SHOW.badge || !window.BADGE) return; clearInterval(t); if (!BADGE.end) return; BADGE.end(); hit.style.cssText = ''; fallback(); }, 400); });
 }
 }</script>
 <script>{ // Contact cards: light and tilt follow the mouse; copy buttons
@@ -4643,8 +4651,8 @@ function frame(now){
     gl.draw(NAME(el),cv,pad,spinAt(ms,el.way),lx,ly);more=true}
   if(more)blocks()}
 /* Light version: the turn of a block is a short film; when it ends, a picture of its last moment stays */
-function blockFilms(){const F={"arena":"assets/b-arena-db5b4ac0.webm","officience":"assets/b-officience-77d87487.webm","pxdio":"assets/b-pxdio-0d91d156.webm","lollypop":"assets/b-lollypop-e1f1932d.webm","clt":"assets/b-clt-d388acfe.webm"},R={"arena":"assets/b-arena-52a33afd.webp","officience":"assets/b-officience-82488a76.webp","pxdio":"assets/b-pxdio-2786d9d7.webp","lollypop":"assets/b-lollypop-e56814a5.webp","clt":"assets/b-clt-4fe07d84.webp"},v0=document.createElement('video');
-  if(calm.matches||/apple/i.test(navigator.vendor||'')||!v0.canPlayType('video/webm; codecs="vp9"'))return;
+function blockFilms(){const F={"arena":"assets/b-arena-db5b4ac0.webm","officience":"assets/b-officience-77d87487.webm","pxdio":"assets/b-pxdio-0d91d156.webm","lollypop":"assets/b-lollypop-e1f1932d.webm","clt":"assets/b-clt-d388acfe.webm"},R={"arena":"assets/b-arena-52a33afd.webp","officience":"assets/b-officience-82488a76.webp","pxdio":"assets/b-pxdio-2786d9d7.webp","lollypop":"assets/b-lollypop-e56814a5.webp","clt":"assets/b-clt-4fe07d84.webp"};
+  if(calm.matches)return;
   slides.forEach(el=>{const art=el.querySelector('.art'),im=art.querySelector('img');let v=null,r=null;
     const box=e=>{const pad=im.offsetLeft,w=im.offsetWidth,m=w*.125;e.style.cssText=`left:${pad-m}px;top:${im.offsetTop-m}px;width:${w+2*m}px;height:${im.offsetHeight+2*m}px`};
     {const p=new Image();p.alt='';p.className='turn3d rest';p.src=R[NAME(el)];p.decode().then(()=>{r=p;art.append(p);box(p);art.classList.add('rested');new ResizeObserver(()=>box(p)).observe(art)}).catch(()=>{})}
@@ -4655,11 +4663,11 @@ function blockFilms(){const F={"arena":"assets/b-arena-db5b4ac0.webm","officienc
     const soon=()=>self.requestIdleCallback?requestIdleCallback(make,{timeout:4000}):make();document.readyState==='complete'?soon():addEventListener('load',()=>setTimeout(soon,1500))})}
 function start3D(){
   if(calm.matches)return;
-  if(LITE.on)return blockFilms();
-  LITE.then(()=>{const t=setInterval(()=>{if(SHOW.exp)return;clearInterval(t);const g=gl;gl=null;live=false;root.classList.remove('live','wait');slides.forEach(el=>{watch.unobserve(el);el.cv?.remove()});g?.end();blockFilms()},400)});
+  if(LITE.on&&LITE.films)return blockFilms();
+  LITE.then(()=>{if(!LITE.films)return;const t=setInterval(()=>{if(SHOW.exp)return;clearInterval(t);const g=gl;gl=null;live=false;root.classList.remove('live','wait');slides.forEach(el=>{watch.unobserve(el);el.cv?.remove()});g?.end();blockFilms()},400)});
   root.classList.add('wait');const giveUp=setTimeout(()=>root.classList.remove('wait'),6000);
   need('blocks3d').then(()=>Blocks).then(m=>{
-    return m.createBlocks().then(g=>{if(LITE.on){g.end();throw 0}gl=g;({spinAt,settled,sway}=m);
+    return m.createBlocks().then(g=>{if(LITE.on&&LITE.films){g.end();throw 0}gl=g;({spinAt,settled,sway}=m);
     slides.forEach(el=>{el.cv=document.createElement('canvas');el.cv.setAttribute('aria-hidden','true');el.querySelector('.art').append(el.cv);watch.observe(el)});
     clearTimeout(giveUp);live=true;root.classList.remove('wait');root.classList.add('live');
     const now=performance.now();slides.forEach(el=>{if(el.classList.contains('in'))el.born=now});blocks()});
