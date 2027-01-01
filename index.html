@@ -696,6 +696,14 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 /* both titles of the personal works take two lines where the columns are narrow, one line elsewhere, so the links below stand level */
 @media(min-width:760px){.wk h3 br{display:none}}
 
+/* the loading screen stands on the same blue as the welcome page, so it only has to fade */
+#load{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:26px;background:linear-gradient(180deg,#020a45,#0a2bc4 62%,#2f6bff 122%);color:#fff;transition:opacity .5s;touch-action:none}
+#load.gone{opacity:0;pointer-events:none}
+#load .steps{display:flex;gap:16px}#load svg{width:34px;height:34px;opacity:.2;rotate:78deg;transition:opacity .35s,scale .35s;scale:.86}#load svg:nth-child(even){translate:0 -20px;rotate:100deg}#load svg.on{opacity:1;scale:1}
+#load p{margin:0;font:600 17px/1.4 var(--k-font);letter-spacing:-.01em}
+/* while it is up, the hero is drawn once behind it, so its entrance finds everything unpacked */
+.warming #home{visibility:visible!important}.warming .scene1{translate:0 0!important}.warming #home :is(.hello,.iam,.name,.roles,.figure,.beams,.fly){opacity:1!important}.warming #home .figure img{filter:brightness(.5)}
+
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
 #projects,#works,#footer{position:relative;z-index:1;color:var(--k-ink);--side:max(clamp(20px,4.8vw,72px),50vw - 620px)}
@@ -1900,13 +1908,25 @@ if(soft)LITE.go(soft)}
 /* building the 3D badge and the glass blocks keeps a phone busy for a moment each. They are fetched early but built one by one, while nobody scrolls and the hero is not making its entrance;
    at the latest when their own section is on screen */
 const jobs=[];let moved=0,until=2500,busy=false,timer=0;const now=()=>performance.now();
-const look=()=>{timer=0;if(busy||!jobs.length)return;const quiet=now()-moved>700&&now()>until,i=quiet?0:jobs.findIndex(j=>j.due());
-  if(i<0){timer=setTimeout(look,120);return}busy=true;const j=jobs.splice(i,1)[0];Promise.race([Promise.resolve().then(j.go).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]).then(()=>{busy=false;timer=setTimeout(look,250)})};
+const look=()=>{timer=0;if(busy||!jobs.length)return;const quiet=self.LOADING||(now()-moved>700&&now()>until),i=quiet?0:jobs.findIndex(j=>j.due());
+  if(i<0){timer=setTimeout(look,120);return}busy=true;const j=jobs.splice(i,1)[0];Promise.race([Promise.resolve().then(j.go).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]).then(()=>{busy=false;timer=setTimeout(look,self.LOADING?30:250)})};
 self.whenQuiet=(name,go,due)=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=F[name];document.head.append(l);jobs.push({go,due});if(!timer&&!busy)timer=setTimeout(look,0)};
 /* wait for a good moment inside one piece of work: ok() says that now is fine even though the rest of the page is not at rest */
-self.goodMoment=ok=>new Promise(r=>{const t=()=>ok()||(now()-moved>700&&now()>until)?r():setTimeout(t,90);t()});
+self.goodMoment=ok=>new Promise(r=>{const t=()=>ok()||self.LOADING||(now()-moved>700&&now()>until)?r():setTimeout(t,90);t()});
 self.keepQuiet=ms=>{until=Math.max(until,now()+ms)};
 for(const e of['scroll','touchstart','touchmove','wheel','keydown'])addEventListener(e,()=>{moved=now()},{passive:true,capture:true})}
+</script>
+<div id="load" role="status"><div class="steps" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg></div><p>Waking up the kitten</p></div>
+<script>/* The loading screen: a few paw prints while everything that is heavy to make is made: the kitten, the badge, the glass blocks, the first view of the hero.
+   It goes as soon as all is ready, or after nine seconds at the latest; what is missing then is made later, in quiet moments. */
+{const box=document.getElementById('load'),P=[...box.querySelectorAll('svg')],still=matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]motion/.test(location.search);
+const left=new Set(['kitten','badge','blocks','hero','pictures']),all=left.size,born=performance.now();let raf=0,shown=0;
+self.LOADING=!self.DEEP&&!still;
+const end=()=>{if(!self.LOADING)return;self.LOADING=false;P.forEach(p=>p.classList.add('on'));box.classList.add('gone');setTimeout(()=>box.remove(),700)};
+self.LOAD={left,done(n){if(!left.delete(n))return;const k=Math.round((1-left.size/all)*P.length);P.forEach((p,i)=>p.classList.toggle('on',i<k));if(!left.size)setTimeout(end,Math.max(120,900-(performance.now()-born)))}};
+if(!self.LOADING)box.remove();else{for(const e of['touchmove','wheel'])box.addEventListener(e,x=>x.preventDefault(),{passive:false});
+  addEventListener('keydown',e=>{if(self.LOADING&&/^(Arrow|Page|Home|End| )/.test(e.key))e.preventDefault()});setTimeout(end,9000);
+  const look=setInterval(()=>{if(self.kittenReady||self.KITTEN?.live===true){clearInterval(look);LOAD.done('kitten')}if(!self.LOADING)clearInterval(look)},60)}}
 </script>
 <div id="s-welcome"><div id="stage">
   <canvas id="paws" aria-hidden="true"></canvas>
@@ -3548,6 +3568,9 @@ function even(on){const L=[...pr.querySelectorAll('.pj')].map(e=>({e,panel:e.que
 /* unpack the pictures of a card well before it slides in, so it never arrives with an empty screen */
 {const near=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){near.unobserve(x.target);for(const im of x.target.querySelectorAll('.dev img')){im.decoding='sync';im.decode?.().catch(()=>{})}}},{rootMargin:'160% 0px'});for(const e of document.querySelectorAll('#projects .panel'))near.observe(e)}
 if(flat){const lay=()=>{W=document.documentElement.clientWidth;H=innerHeight;even(W<1000)};addEventListener('load',lay);addEventListener('resize',lay)}
+if(self.LOADING)(async()=>{const im=[...document.querySelectorAll('#home img,.cards img,#about img')],root=document.documentElement,tick=n=>new Promise(r=>{const f=()=>n--?requestAnimationFrame(f):r();f()});
+  await Promise.all([document.fonts.ready,...im.map(i=>i.decode?.().catch(()=>{}))]);root.classList.add('warming');await tick(8);await new Promise(r=>setTimeout(r,160));root.classList.remove('warming');LOAD.done('hero')})().catch(()=>{document.documentElement.classList.remove('warming');LOAD.done('hero')});
+if(self.LOADING){const f=()=>{const L=[...document.querySelectorAll('#experience .art img,#projects .dev img')].slice(0,12);Promise.all(L.map(i=>i.decode?.().catch(()=>{}))).then(()=>LOAD.done('pictures'))};document.readyState==='complete'?f():addEventListener('load',f)}
 function stacked(on){pr.toggleAttribute('data-stack',on);
   lamps.forEach((l,i)=>{const c=l.box.closest('.pj');if(!on){c.style.top='';l.pin=null;return}
     const h=c.offsetHeight,base=W<600?10+i*5:Math.max(30,(H-h)/2-20)+i*12;l.pin=Math.min(base,H-h-14);l.stop=pr.getBoundingClientRect().bottom+sy()-H*.04-h;c.style.top=l.pin+'px'})}
@@ -4048,7 +4071,7 @@ async function start(){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cat.classList.remove('live');cv.style.visibility='hidden';KITTEN.live=false;KITTEN.wake=()=>{};if(!window.mo?.end&&KITFILM.can){document.documentElement.classList.add('kitfilm');KITFILM.start()}},{once:true});
   cv.addEventListener('webglcontextrestored',()=>{if(KITFILM.on||window.mo?.end)return;ro.disconnect();io.disconnect();cv.style.visibility='';start().catch(()=>{})},{once:true});
   let t0,run=true; window.mo={draw,hold:false,step,get quality(){return q}};
-  const loop=now=>{if(window.mo.end||gl.isContextLost())return;if(!SHOW.welcome&&!SHOW.foot){run=false;return}const ms=now-t0, dt=clamp(ms/1000,.001,.05); t0=now; if(!window.mo.hold&&(seen||SHOW.foot)&&!self.loading){watch(ms); step(now,dt); if(SHOW.welcome)pattern(); KITTEN.frame?.(dt)} requestAnimationFrame(loop)};
+  const loop=now=>{if(window.mo.end||gl.isContextLost())return;if(!SHOW.welcome&&!SHOW.foot){run=false;return}const ms=now-t0, dt=clamp(ms/1000,.001,.05); t0=now; if(!window.mo.hold&&(seen||SHOW.foot)&&!self.loading&&!self.LOADING){watch(ms); step(now,dt); if(SHOW.welcome)pattern(); KITTEN.frame?.(dt)} requestAnimationFrame(loop)};
   if(LITE.on&&KITFILM.can)return;
   KITTEN.live=true; KITTEN.wake=()=>{if(!run){run=true;times=[];requestAnimationFrame(n=>{t0=n;loop(n)})}};
   requestAnimationFrame(n=>{t0=n; step(n,.016); cat.classList.add('live'); requestAnimationFrame(loop)});
@@ -4203,13 +4226,19 @@ function dust() {
 
 /* Each beam is drawn and blurred once into a small picture (it is all softness, so nothing is lost); from then on the screen only turns it */
 {
-  const bake=()=>{const box=$('.beams'),cs=getComputedStyle(HOME);const c=document.createElement('canvas'),g=c.getContext('2d');if(!('filter' in g))return;
+  let made='';
+  /* Safari cannot blur on a canvas, and blurring live made the hero stutter there: the same softness by hand (light is weighed with its opacity, so the edges keep their colour) */
+  const soften=(g,w,h,r)=>{const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,A=new Float32Array(n),B=new Float32Array(n);let col=[0,0,0],top=0;for(let i=0;i<n;i++){A[i]=d[i*4+3];if(A[i]>top){top=A[i];col=[d[i*4],d[i*4+1],d[i*4+2]]}}
+    const R=Math.ceil(r*3),K=[];let sum=0;for(let i=-R;i<=R;i++)sum+=K[i+R]=Math.exp(-i*i/(2*r*r));
+    const pass=(a,b,step,len,other,lines)=>{for(let l=0;l<lines;l++)for(let i=0;i<len;i++){let v=0;for(let k=-R;k<=R;k++){const j=i+k;if(j>=0&&j<len)v+=a[l*other+j*step]*K[k+R]}b[l*other+i*step]=v/sum}};
+    pass(A,B,1,w,w,h);pass(B,A,w,h,1,w);for(let i=0;i<n;i++){d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=A[i]+Math.random()*.99}g.putImageData(im,0,0)};
+  const bake=()=>{const box=$('.beams'),cs=getComputedStyle(HOME);const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),own='filter' in g,key=[HOME.dataset.tone,...$$('.beams i').map(b=>b.offsetWidth+'x'+b.offsetHeight)].join();if(key===made)return;made=key;
     box.classList.remove('baked');
-    $$('.beams i').forEach(b=>{const w=b.offsetWidth,h=b.offsetHeight,k=.4,m=100,s=getComputedStyle(b);if(!w)return;
+    $$('.beams i').forEach(b=>{const w=b.offsetWidth,h=b.offsetHeight,k=own?.4:.2,m=100,s=getComputedStyle(b);if(!w)return;
       c.width=(w+2*m)*k;c.height=(h+2*m)*k;g.setTransform(k,0,0,k,m*k,m*k);
       const probe=document.createElement('i');probe.style.cssText='display:none;color:'+s.getPropertyValue('--c');HOME.append(probe);const col=getComputedStyle(probe).color;probe.remove();
       const f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,col);f.addColorStop(parseFloat(s.getPropertyValue('--end'))/100,col.replace(/rgba?\(([^,]+,[^,]+,[^,)]+).*/,'rgba($1,0)'));
-      g.filter=`blur(${38*k}px)`;g.fillStyle=f;g.beginPath();g.moveTo(w*.42,0);g.lineTo(w*.58,0);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+      if(own)g.filter=`blur(${38*k}px)`;g.fillStyle=f;g.beginPath();g.moveTo(w*.42,0);g.lineTo(w*.58,0);g.lineTo(w,h);g.lineTo(0,h);g.fill();if(!own)soften(g,c.width,c.height,38*k);
       b.style.setProperty('--img',`url(${c.toDataURL('image/png')})`);b.style.setProperty('--m',m+'px')});
     box.classList.add('baked')};
   bake();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(bake,200)});
@@ -4278,8 +4307,8 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   b.oncontextmenu = e => e.preventDefault();
 }
 
-if (LITE.on && LITE.films) fallback(); else {
-  whenQuiet('badge3d', () => need('badge3d').catch(() => window.BADGE || fallback()).then(() => window.BADGE?.built), () => SHOW.badge);
+if (LITE.on && LITE.films) { fallback(); LOAD.done('badge'); } else {
+  whenQuiet('badge3d', () => need('badge3d').catch(() => window.BADGE || fallback()).then(() => window.BADGE?.built).then(() => LOAD.done('badge')), () => SHOW.badge);
   LITE.then(() => { if (!LITE.films) return; const t = setInterval(() => { if (SHOW.badge || !window.BADGE) return; clearInterval(t); if (!BADGE.end) return; BADGE.end(); hit.style.cssText = ''; fallback(); }, 400); });
 }
 }</script>
@@ -4675,15 +4704,17 @@ function blockFilms(){const F={"arena":"assets/b-arena-db5b4ac0.webm","officienc
     const soon=()=>self.requestIdleCallback?requestIdleCallback(make,{timeout:4000}):make();document.readyState==='complete'?soon():addEventListener('load',()=>setTimeout(soon,1500))})}
 function start3D(){
   if(calm.matches)return;
-  if(LITE.on&&LITE.films)return blockFilms();
+  if(LITE.on&&LITE.films){LOAD.done('blocks');return blockFilms()}
   LITE.then(()=>{if(!LITE.films)return;const t=setInterval(()=>{if(SHOW.exp)return;clearInterval(t);const g=gl;gl=null;live=false;root.classList.remove('live','wait');slides.forEach(el=>{watch.unobserve(el);el.cv?.remove()});g?.end();blockFilms()},400)});
   root.classList.add('wait');let giveUp=0;
   whenQuiet('blocks3d',()=>{giveUp=setTimeout(()=>root.classList.remove('wait'),6000);return need('blocks3d').then(()=>Blocks).then(m=>{
     return m.createBlocks().then(g=>{if(LITE.on&&LITE.films){g.end();throw 0}gl=g;({spinAt,settled,sway}=m);
     slides.forEach(el=>{el.cv=document.createElement('canvas');el.cv.setAttribute('aria-hidden','true');el.querySelector('.art').append(el.cv);watch.observe(el)});
     clearTimeout(giveUp);live=true;root.classList.remove('wait');root.classList.add('live');
-    const now=performance.now();slides.forEach(el=>{if(el.classList.contains('in'))el.born=now});blocks()});
-  }).catch(()=>{clearTimeout(giveUp);gl=null;root.classList.remove('wait')})},()=>SHOW.exp)}
+    const now=performance.now();slides.forEach(el=>{if(el.classList.contains('in'))el.born=now});blocks();
+    /* draw each block once now, in the pose its turn begins with: the first look at a card then costs nothing */
+    return slides.reduce((p,el)=>p.then(()=>{if(!gl||el.classList.contains('in'))return;const art=el.querySelector('.art'),k=LITE.on?1:2,w=Math.round(art.offsetWidth*k),h=Math.round(art.offsetHeight*k);if(!w)return;el.cv.width=w;el.cv.height=h;gl.draw(NAME(el),el.cv,parseFloat(getComputedStyle(art).paddingLeft)*k,spinAt(0,el.way||1),0,0);return new Promise(r=>setTimeout(r,16))}),Promise.resolve())});
+  }).catch(()=>{clearTimeout(giveUp);gl=null;root.classList.remove('wait')}).then(()=>LOAD.done('blocks'))},()=>SHOW.exp)}
 let live=false;
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
 document.addEventListener('visibilitychange',blocks);
