@@ -587,7 +587,7 @@ body{margin:0;background:var(--k-bg);color:var(--k-ink);font:400 16px/1.6 var(--
 #experience .pin .edge{display:block;position:absolute;z-index:5;left:0;right:0;top:0;height:18px;border-top:1px solid #96b2ff;border-radius:18px 18px 0 0;opacity:0;pointer-events:none;will-change:opacity}
 #experience .pin .slide>:is(.tag,.copy){will-change:transform}
 #home :is(.floor,.title,.words,.role,.hero-bg),#home .fx-beams,#about :is(h2,.bio){will-change:transform,opacity}
-#home[data-tone=light] :is(.role,.words){opacity:var(--solid,1)}
+#home .role{opacity:var(--hush,1)}#home[data-tone=light] :is(.role,.words){opacity:min(var(--solid,1),var(--hush,1))}
 
 @media(min-width:600px) and (max-width:860px){#about .bio{max-width:none}#about .bio p{font-size:18px}}
 @media(max-width:599px) and (max-height:720px){#home .words{inset:calc(var(--vu)*5) 0 calc(var(--vu)*-5)}}
@@ -730,6 +730,9 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 @media(max-height:690px){#experience .pin:not(.narrow) .words p{break-inside:auto;orphans:2;widows:2}#experience .pin:not(.narrow) .words{width:137%}}
 /* phones: closed cards are all as tall as the longest one, with the button on the same line in each */
 #experience .flow .slide:not(.open) .copy{min-height:var(--copyh,0);display:flex;flex-direction:column}#experience .flow .slide:not(.open) .sum{flex:1;display:flex;flex-direction:column;align-items:flex-start}#experience .flow .slide:not(.open) .sum .more{margin-top:auto}#experience .flow .slide:not(.open) .sum p:last-of-type{margin-bottom:1em}
+/* the strap may reach up over the foot of the hero */
+#about .stage{overflow-x:clip;overflow-y:visible}
+#about .strap{-webkit-mask-image:linear-gradient(transparent 3%,#000 36%);mask-image:linear-gradient(transparent 3%,#000 36%)}
 
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
@@ -2175,7 +2178,7 @@ if(/apple/i.test(navigator.vendor||''))LITE.calm=true;else if(matchMedia('(point
 if(!soft)try{const g=document.createElement('canvas').getContext('webgl2'),x=g&&g.getExtension('WEBGL_debug_renderer_info');const r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';soft=!g||/swiftshader|basic render|llvmpipe|software/i.test(r)?'no graphics card':!never&&/Intel\(R\) HD Graphics|GMA|Mali-(4|T|G3|G5[12])|Adreno \(TM\) ([1-4]\d\d|5[01]\d|61\d)|PowerVR|GeForce (GT )?[2-7]\d\dM?\b|Radeon\(TM\) R[2-5]|Radeon HD/i.test(r)?'weak graphics':'';g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){soft='no graphics card'}
 if(soft)LITE.go(soft)}
 /* the heavy scripts are files beside this page, fetched only where they are used */
-{const F={"badge3d":"assets/badge3d-882bfd72.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{});
+{const F={"badge3d":"assets/badge3d-bc1ae188.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{});
 /* building the 3D badge and the glass blocks keeps a phone busy for a moment each. They are fetched early but built one by one, while nobody scrolls and the hero is not making its entrance;
    at the latest when their own section is on screen */
 const jobs=[];let moved=0,until=2500,busy=false,timer=0;const now=()=>performance.now();
@@ -3769,7 +3772,7 @@ t.expTop=expW.getBoundingClientRect().top+sy();T=t;
   /* shapes that turn into one another */
   const f=box($('#home .figure'),home),slot=box($('#ab-slot'),stage);rect={f,slot,row:box(fx.list,stage)};
   {const pc=(v,most)=>Math.min(most,(v*H-f.y)/f.h*100).toFixed(1)+'%',m=`linear-gradient(#000 ${pc(.66,72)},transparent ${pc(.985,99)})`,i=$('#home .figure img');i.style.maskImage=i.style.webkitMaskImage=m}   // one fixed fade that ends at the foot of the screen
-  if(pile){const d=box(deck,view),c=deck.querySelector('.slide');rect.card={x:d.x,y:d.y,w:d.w,h:c.offsetHeight}}
+  if(pile){const d=box(deck,view),c=deck.querySelector('.slide');rect.card={x:d.x,y:d.y+(+deck.dataset.mid||0),w:d.w,h:c.offsetHeight}}
   geo=null;if(m>0){survey();pour()}
   cur=sy();render(cur)}
 
@@ -3840,6 +3843,7 @@ function render(y){
     fx.words.style.transform=`translateY(${-go*.22}px)`;fx.title.style.transform=`translateY(${go*.10}px)`;
     const melt=io(part(y,t.hero-H*.28,t.hero-2));home.style.setProperty('--solid',1-melt);   // the foot of the hero melts into the night before it starts to move, so no edge is left to see
     fx.floor.style.opacity=1-melt;
+    home.style.setProperty('--hush',1-io(part(q,.1,.3)));      // the job title steps back before the badge drops, so the strap has the middle to itself
     home.style.pointerEvents=q>.3?'none':'';
   }
   stage.style.transform=rise>.5?`translateY(${rise}px)`:'';
@@ -4640,7 +4644,7 @@ window.ASSETS = {
   linkedin: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzE1OTZfMTk5OTQpIj4KPHBhdGggZD0iTTIwLjM3MTQgMjAuMzkwOEgxNi44MTc0VjE0LjgyNDdDMTYuODE3NCAxMy40OTc2IDE2Ljc5MzYgMTEuNzg5IDE0Ljk2ODkgMTEuNzg5QzEzLjE0NDIgMTEuNzg5IDEyLjgzNDQgMTMuMjM0OSAxMi44MzQ0IDE0LjcyODFWMjAuMzkwNEg5LjI4MDQ2VjguOTQ0NTNIMTIuNjkyNlYxMC41MDg2SDEyLjc0MDVDMTMuNDM2MiA5LjMxODkgMTQuNzMgOC42MDg1OSAxNi4xMDcxIDguNjU5NjlDMTkuNzA5NCA4LjY1OTY5IDIwLjM3MzMgMTEuMDI5MSAyMC4zNzMzIDE0LjExMTZMMjAuMzcxOCAyMC4zOTA4SDIwLjM3MTRaTTUuMjcwMTQgNy4zODAwOUM0LjEzMTE4IDcuMzgwMDkgMy4yMDczMyA2LjQ1NzA0IDMuMjA3MzMgNS4zMTgwOEMzLjIwNzMzIDQuMTc5MTIgNC4xMzAzOSAzLjI1NTI3IDUuMjY5MzUgMy4yNTUyN0M2LjQwODMxIDMuMjU1MjcgNy4zMzIxNSA0LjE3ODMzIDcuMzMyMTUgNS4zMTcyOUM3LjMzMjE1IDYuNDU2MjUgNi40MDkxIDcuMzgwMDkgNS4yNzAxNCA3LjM4MDA5Wk03LjA0NzMxIDIwLjM5MDhIMy40ODk0VjguOTQ0NTNINy4wNDczMVYyMC4zOTA4Wk0yMi4xNDM0IC0wLjA0NTUzMjlIMS43MDM1MUMwLjczNzI3NCAtMC4wNTY2MjU0IC0wLjA1NDY0OTQgMC43MTc0NzIgLTAuMDY2NTM1OSAxLjY4MzMxVjIyLjIwOEMtMC4wNTUwNDYxIDIzLjE3NDYgMC43MzY4NzcgMjMuOTQ5MSAxLjcwMzUxIDIzLjkzODhIMjIuMTQzNEMyMy4xMTIgMjMuOTUxMSAyMy45MDcxIDIzLjE3NjYgMjMuOTIwNiAyMi4yMDhWMS42ODIxMkMyMy45MDY3IDAuNzE0MzAyIDIzLjExMTYgLTAuMDU5Mzk4NSAyMi4xNDM0IC0wLjA0NjcyMTRNLTkuNzM5OTcgMTEuNzA3M0MtMTEuNTE3MSAxMS43MDczIC0xMi41ODMyIDEyLjg5MzggLTEyLjU4MzIgMTQuNjIyN0MtMTIuNTgzMiAxNi4zNTE1IC0xMS41MTc1IDE3LjUzOTIgLTkuNzM5OTcgMTcuNTM5MkMtNy45NjI0IDE3LjUzOTIgLTYuODkzOTYgMTYuMzU0NyAtNi44OTM5NiAxNC42MjI3Qy02Ljg5Mzk2IDEyLjg5MDcgLTcuOTYwNDIgMTEuNzA3MyAtOS43Mzk5NyAxMS43MDczWk0tMy42MjIwOCAyMC4zODQxSC02Ljg5Mzk2VjE4Ljg2NkgtNi45NDIyOUMtNy43NzQyMyAxOS45ODUxIC05LjA4MTE2IDIwLjY1MTkgLTEwLjQ3NTYgMjAuNjY4MUMtMTMuODkwNSAyMC42NjgxIC0xNi4xMzk5IDE4LjIwMzYgLTE2LjEzOTkgMTQuNzE4MkMtMTYuMTM5OSAxMS41MTcyIC0xNC4xNDkyIDguNTc4MDggLTEwLjg3NyA4LjU3ODA4Qy05LjQwNjAxIDguNTc4MDggLTguMDMyMTMgOC45ODA1OCAtNy4yMjYzNCAxMC4wOTYySC03LjE3OTU5VjMuNDk4NTJILTMuNjIyMDhWMjAuMzg0MVpNLTIwLjcwMzcgMTMuMzMyQy0yMC42NzYgMTIuMTU1NCAtMjEuNjA3MyAxMS4xNzkzIC0yMi43ODM5IDExLjE1MTVDLTIyLjgxOCAxMS4xNTA3IC0yMi44NTIxIDExLjE1MDcgLTIyLjg4NTggMTEuMTUxNUMtMjQuMTc3NiAxMS4wNzExIC0yNS4yOTU2IDEyLjA0MTcgLTI1LjM5NzQgMTMuMzMySC0yMC43MDM3Wk0tMTcuNjkyOSAxOC40MDRDLTE4Ljg4ODkgMTkuODU0NCAtMjAuNjczMiAyMC42OTAzIC0yMi41NTMgMjAuNjgxMkMtMjYuMTA2OSAyMC42ODEyIC0yOC45NTI2IDE4LjMwOSAtMjguOTUyNiAxNC42MzVDLTI4Ljk1MjYgMTAuOTYxIC0yNi4xMDczIDguNTg5OTcgLTIyLjU1MyA4LjU4OTk3Qy0xOS4yMzEyIDguNTg5OTcgLTE3LjE0NzggMTAuOTU5NCAtMTcuMTQ3OCAxNC42MzVWMTUuNzQ5NEgtMjUuMzk3Qy0yNS4xODQ3IDE3LjA1NjMgLTI0LjA0MjEgMTguMDA2NyAtMjIuNzE4NiAxNy45Nzc4Qy0yMS42OTA1IDE3Ljk3MTQgLTIwLjczNjIgMTcuNDQ0OSAtMjAuMTgyNCAxNi41Nzg5TC0xNy42OTI5IDE4LjQwMzZWMTguNDA0Wk0tNTMuMDI1MiA4Ljk0MTc2SC00OS42MTIzVjEwLjUwNThILTQ5LjU2NEMtNDguODY5NSA5LjMxNTczIC00Ny41NzU2IDguNjA1MDIgLTQ2LjE5ODYgOC42NTY5MkMtNDIuNTk0MyA4LjY1NjkyIC00MS45MzEyIDExLjAyODMgLTQxLjkzMTIgMTQuMTA4OVYyMC4zODU2SC00NS40ODUxVjE0LjgyMDhDLTQ1LjQ4NTEgMTMuNDkyNCAtNDUuNTA5NyAxMS43ODUgLTQ3LjMzNjQgMTEuNzg1Qy00OS4xNjMxIDExLjc4NSAtNDkuNDY4OSAxMy4yMzE0IC00OS40Njg5IDE0LjcyNDFWMjAuMzg0MUgtNTMuMDIyOEwtNTMuMDI1NiA4Ljk0MTc2SC01My4wMjUyWk0tNDAuMTI4NiAzLjQ5OTdILTM2LjU3NDdWMTMuNTkzOUwtMzIuNTQ2NSA4LjkzNTQySC0yOC4xODkyTC0zMi44NTM5IDE0LjIzNDVMLTI4LjI4NzQgMjAuMzkxMkgtMzIuNzU0NUwtMzYuNTI3NSAxNC43MzM2SC0zNi41NzQzVjIwLjM5MDhILTQwLjEyODJMLTQwLjEyOSAzLjUwMDFMLTQwLjEyODYgMy40OTk3Wk0tNTguNTUwMSA4Ljk0MDU3SC01NC45OTYxVjIwLjM4NjRILTU4LjU1MDFWOC45NDA1N1pNLTU2Ljc3MjkgMy4yNTAxMkMtNTUuNjM0MyAzLjI1MDEyIC01NC43MTEzIDQuMTczNTcgLTU0LjcxMTcgNS4zMTIxNEMtNTQuNzExNyA2LjQ1MDcgLTU1LjYzNTEgNy4zNzM3NSAtNTYuNzczNyA3LjM3MzM2Qy01Ny45MTIzIDcuMzczMzYgLTU4LjgzNDkgNi40NTAzMSAtNTguODM0OSA1LjMxMTc0Qy01OC44MzQ5IDQuMTczMTggLTU3LjkxMTkgMy4yNTAxMiAtNTYuNzczMyAzLjI1MDEyTS03MC43MzQ0IDMuNTAyNDhILTY3LjAzNDZWMTYuOTc4N0gtNjAuMTg1NFYyMC4zOTI4SC03MC43MzQ0VjMuNTAyNDhaIiBmaWxsPSIjMEE2NkMyIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMTU5Nl8xOTk5NCI+CjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K",
   gmail: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzQiIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCAzNCAyNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTI1LjY3OTQgMi4yNDIxOUwxNi42NjM1IDkuMTEzMjJMNy40NDE0MSAyLjI0MjE5VjIuMjQ0MDRMNy40NTI1NSAyLjI1MzMzVjExLjg3NDZMMTYuNTU5NSAxOC44OTQyTDI1LjY3OTQgMTIuMTQ1OFYyLjI0MjE5WiIgZmlsbD0iI0VBNDMzNSIvPgo8cGF0aCBkPSJNMjguMDQ3NCAwLjU2ODE5OUwyNS42Nzk3IDIuMjM5NTNWMTIuMTQzMUwzMy4xMzAxIDYuNTU3MTRWMy4xOTIxOUMzMy4xMzAxIDMuMTkyMTkgMzIuMjI1OCAtMS42MTM4MiAyOC4wNDc0IDAuNTY4MTk5WiIgZmlsbD0iI0ZCQkMwNSIvPgo8cGF0aCBkPSJNMjUuNjc5NyAxMi4xNDQ2VjI0Ljk4OTdIMzEuMzkwMUMzMS4zOTAxIDI0Ljk4OTcgMzMuMDE1IDI0LjgyNjMgMzMuMTMyIDIzLjAxNzVWNi41NTg1OUwyNS42Nzk3IDEyLjE0NDZaIiBmaWxsPSIjMzRBODUzIi8+CjxwYXRoIGQ9Ik03LjQ1MjU1IDI1VjExLjg3MjZMNy40NDE0MSAxMS44NjMzTDcuNDUyNTUgMjVaIiBmaWxsPSIjQzUyMjFGIi8+CjxwYXRoIGQ9Ik03LjQzOTMxIDIuMjQyMTNMNS4wODQ1OCAwLjU4MDA4NUMwLjkwNjIzNiAtMS42MDE5MyAwIDMuMjAyMjIgMCAzLjIwMjIyVjYuNTY3MTdMNy40MzkzMSAxMS44NjM0VjIuMjQyMTNaIiBmaWxsPSIjQzUyMjFGIi8+CjxwYXRoIGQ9Ik03LjQ0MTQxIDIuMjQyMTlWMTEuODYzNUw3LjQ1MjU1IDExLjg3MjhWMi4yNTE0N0w3LjQ0MTQxIDIuMjQyMTlaIiBmaWxsPSIjQzUyMjFGIi8+CjxwYXRoIGQ9Ik0wIDYuNTY2NDFWMjMuMDI1M0MwLjExNTEzNyAyNC44MzU5IDEuNzQxOTEgMjQuOTk3NSAxLjc0MTkxIDI0Ljk5NzVINy40NTIzMUw3LjQzOTMxIDExLjg2MDhMMCA2LjU2NjQxWiIgZmlsbD0iIzQyODVGNCIvPgo8L3N2Zz4K",
   qr: "11111110110011110001101111111|10000010101111001110001000001|10111010010110001001101011101|10111010101110110110001011101|10111010000000101001001011101|10000010000011011111001000001|11111110101010101010101111111|00000000110010011111000000000|10110111011111010110001001011|10010001010011110111111110001|00011010101011001000100110110|11010001000010001010100110001|00010011000100110101000001100|11101000000110101001101100111|10011111100011011001111110111|01101100000100101010100110010|01100111001100110010110011010|01001100010000101100100101110|10100011011111111100111100100|00110001110101111111100000100|01011110110101100111111111100|00000000110100000010100011111|11111110111000101101101011010|10000010100101101010100011001|10111010011010001100111110110|10111010101000010110010011001|10111010101110000110100100101|10000010010010001010110101010|11111110111110010011110001010",
-  strap: "assets/badge-strap-9d7c3194.webp",
+  strap: "assets/badge-strap-458670bc.webp",
   front: "assets/badge-front-6039aceb.webp",
   back: "assets/badge-back-7c8bf52c.webp"
 };
@@ -5021,7 +5025,7 @@ const TILE={clt:'data:image/webp;base64,UklGRkwJAABXRUJQVlA4IEAJAABQKQCdASpgAGAA
 const REST   = .45;  // extra scroll, in screen heights, while a card sits still to be read
 const SMOOTH = 120;  // ms the cards trail the scroll; 0 = locked to the wheel
 const START  = .45;  // a card's content starts once this share of its slide is left
-const PEEK   = 54;   // most px showing of the card right behind; shrinks on short screens
+const PEEK   = 32;   // most px showing of the card right behind; shrinks on short screens
 const CLOSER = .82;  // each edge further back shows this much of the one in front of it
 const GROW   = 150;  // ms-ish pace of a card opening and closing; bigger = slower
 const SHRINK = .945; // size of a card compared with the one in front of it
@@ -5145,7 +5149,7 @@ slides.forEach(el=>{ // label on the edge that stays visible in the pile
   el.append(d);el.strip=d;el.dim=document.createElement('div');el.dim.className='dim';el.append(el.dim);el.edge=document.createElement('div');el.edge.className='edge';el.append(el.edge);
   LINE.add(el)});
 function draw(){
-  let most=0;const cover=slides.map((_,k)=>k?1-left(k)/travel:1);
+  let most=0;const cover=slides.map((_,k)=>k?1-left(k)/travel:1),mid=(rise(N-1)-rise(Math.min(N-1,cover.slice(1).reduce((a,b)=>a+b,0))))/2;deck.dataset.mid=rise(N-1)/2;
   slides.forEach((el,k)=>{
     const was=el.was||={},put=(n,v)=>{if(was[n]!==v){was[n]=v;el.style.setProperty(n,v)}},step=(v,s)=>Math.round(v/s)*s;
     const y=left(k),depth=cover.slice(k+1).reduce((a,b)=>a+b,0),off=y>=travel,o=el.o,mix=(a,b)=>a+(b-a)*o;
@@ -5153,7 +5157,7 @@ function draw(){
     put('visibility',off?'hidden':'visible');
     put('height',H+'px');
     put('--arty',mix(el.artY,(H-artH)/2)+'px');put('--shrink',mix(1,small)+'');
-    css.transform=`translateY(${y+mix(rise(k+depth)-rise(depth),el.fullY||0)}px) scale(${size})`;
+    css.transform=`translateY(${y+mix(rise(k+depth)-rise(depth)+mid,el.fullY||0)}px) scale(${size})`;
     {const e=depth>.02?Math.max(.26,.8-.14*depth):0;if(was.e!==e){was.e=e;el.edge.style.opacity=e}}
     {const d1=Math.max(1,step(depth,.25));put('--peek',step((rise(d1)-rise(d1-1))/SHRINK**d1,.5)+'px')};
     LINE.follow(el,css.transform,H,off||depth>=1);

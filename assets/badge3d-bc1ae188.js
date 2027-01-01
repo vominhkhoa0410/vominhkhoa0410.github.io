@@ -3852,7 +3852,7 @@ const THREE = window.THREE; // three.js r180, only the parts used here
 const MOTION = {
   gravity: 46,        // higher = quicker swing
   damping: 0.9972,    // per 1/240s step, closer to 1 = sways for longer
-  dropHeight: 8.5,    // how far above its resting place the badge starts
+  dropHeight: 11.5,    // how far above its resting place the badge starts
   hoverPush: 1.5,     // sway when the cursor enters
   clickPush: 2.4,     // sway when the badge is clicked
   flipSpeed: 6.6,     // stiffness of the flip
@@ -3983,13 +3983,13 @@ function tileArt(img, size) {
   if (size < 1) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, n, n); e.filter = 'blur(2px)'; e.drawImage(t, 0, 0); }
   return [c, b];
 }
-const STRAP_LEN = 2.6; // one repeat of the woven pattern
+const STRAP_LEN = 4.2; // one repeat of the woven pattern
 function strapArt() {
   const k = 420, w = STRAP_W * k, h = STRAP_LEN * k, [c, g] = sheet(w, h), [b, e] = sheet(w, h);
   g.fillStyle = '#06187c'; g.fillRect(0, 0, w, h);
   g.save(); g.translate(w / 2, h - .38 * k); g.rotate(-Math.PI / 2);
-  g.fillStyle = '#f4f6ff'; g.font = `700 ${.4 * k}px ${FONT}`; g.letterSpacing = '-3px'; g.textBaseline = 'alphabetic';
-  g.fillText('Mason', 0, .143 * k); g.restore();
+  g.fillStyle = '#f4f6ff'; g.font = `400 ${.56 * k}px Damion, ${FONT}`; g.strokeStyle = '#f4f6ff'; g.lineWidth = .012 * k; g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
+  g.fillText('Mason', 0, .175 * k); g.strokeText('Mason', 0, .175 * k); g.restore();
   e.fillStyle = '#777'; e.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y += 7) { // ribbed weave
     g.fillStyle = 'rgba(0,4,40,.30)'; g.fillRect(0, y, w, 2.5); g.fillStyle = 'rgba(255,255,255,.055)'; g.fillRect(0, y + 3, w, 2);
@@ -4205,7 +4205,7 @@ function pose() {
     };
     put(0, -hw, ht, N, 1, 0); put(1, hw, ht, N, 1, 1); put(2, hw, ht, S, 1, .98); put(3, hw, -ht, S, 1, 1);
     put(4, hw, -ht, N, -1, 0); put(5, -hw, -ht, N, -1, 1); put(6, -hw, -ht, S, -1, 0); put(7, -hw, ht, S, -1, .02);
-    if (i === Math.round(.18 / strapLen * RINGS)) { rivet.position.copy(P); rivet.quaternion.setFromRotationMatrix(M.makeBasis(S, T, N)); }
+    if (i === Math.round(.235 / strapLen * RINGS)) { rivet.position.copy(P); rivet.quaternion.setFromRotationMatrix(M.makeBasis(S, T, N)); }
   }
   pos.needsUpdate = nor.needsUpdate = uv.needsUpdate = true;
   hang(ring, joint.p, hole.p, twist); hang(clasp, joint.p, hole.p, yaw); hang(card, hole.p, mass.p, yaw);
@@ -4213,23 +4213,24 @@ function pose() {
 
 /* ---------- Fit to the page ---------- */
 let U = 100, vw = 1, vh = 1, left = 0, cx = 0, cy = 0, sharp = Math.min(devicePixelRatio || 1, 2), dirty = true;
+let over = 0;      // px the canvas reaches above this section
 function fit() {
   const a = stage.getBoundingClientRect(), b = slot.getBoundingClientRect();
-  U = b.height / H; cx = b.left - a.left + b.width / 2; cy = b.top - a.top + b.height / 2;
+  U = b.height / H; over = Math.round(U * 3); cx = b.left - a.left + b.width / 2; cy = b.top - a.top + b.height / 2;
   // The canvas covers only the area the badge can swing through, not the whole page
   const reach = Math.ceil(U * 4.1); left = Math.max(0, Math.floor(cx - reach)); vw = Math.min(a.width, Math.ceil(cx + reach)) - left;
-  vh = Math.ceil(Math.min(a.height, cy + b.height / 2 + 170)); dirty = true;
+  vh = Math.ceil(Math.min(a.height, cy + b.height / 2 + 170)) + over; dirty = true; canvas.style.top = -over + 'px'; canvas.style.webkitMaskImage = canvas.style.maskImage = `linear-gradient(transparent 4px,#000 ${Math.round(over * .86)}px)`;
   canvas.style.left = left + 'px'; renderer.setPixelRatio(sharp); renderer.setSize(vw, vh);
   const dist = 15; camera.aspect = vw / vh; camera.fov = 2 * Math.atan(vh / U / 2 / dist) * 180 / Math.PI;
-  camera.position.set((left + vw / 2 - cx) / U, (cy - vh / 2) / U, dist); camera.updateProjectionMatrix();
-  const rest = cy / U + 3.2; // the strap always runs off the top of the page
+  camera.position.set((left + vw / 2 - cx) / U, (cy + over - vh / 2) / U, dist); camera.updateProjectionMatrix();
+  const rest = (cy + over) / U + 1.2; // the strap always runs off the top of the page
   if (Math.abs(rest - anchorRest) > .01) { if (held) anchorY += rest - anchorRest; anchorRest = rest; if (held && ready) layChain(anchorY); if (ready && !dropping) { anchorY = rest; layChain(rest); } }
   const w = W * U, h = H * U; hit.style.width = w + 'px'; hit.style.height = h + 'px';
 }
 function placeHit() { // the real, focusable button follows the card
   P.set(0, TOP - H / 2, 0).applyMatrix4(card.matrixWorld).project(camera);
   const tilt = -Math.atan2(mass.p.x - hole.p.x, hole.p.y - mass.p.y);
-  hit.style.transform = `translate(${left + (P.x + 1) / 2 * vw - W * U / 2}px,${(1 - P.y) / 2 * vh - H * U / 2}px) rotate(${tilt}rad)`;
+  hit.style.transform = `translate(${left + (P.x + 1) / 2 * vw - W * U / 2}px,${(1 - P.y) / 2 * vh - over - H * U / 2}px) rotate(${tilt}rad)`;
 }
 
 /* ---------- Input ---------- */
@@ -4315,7 +4316,7 @@ window.BADGE = { // the page tells the badge when to drop in, and winds it back 
 async function start() {
   const css = $('fonts');
   if (css && css.media !== 'all') await Promise.race([new Promise(r => { css.addEventListener('load', r); css.addEventListener('error', r); }), new Promise(r => setTimeout(r, 1500))]);
-  const wait = document.fonts ? Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 40px Manrope`))).catch(() => {}) : 0;
+  const wait = document.fonts ? Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 40px Manrope`)).concat(document.fonts.load('400 80px Damion'))).catch(() => {}) : 0;
   await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
   const [photo, ...logos] = await Promise.all([load(ASSETS.photo), ...LOGOS.map(l => loadSvg(ASSETS[l[0]]))]);
   buildStrap(); buildHardware(); buildCard(photo, logos);
