@@ -727,6 +727,8 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 #about .bio p{max-width:none!important}
 @media(min-width:861px) and (max-width:960px){#about h2{font-size:52px}}
 @media(max-height:690px){#experience .pin:not(.narrow) .words p{break-inside:auto;orphans:2;widows:2}#experience .pin:not(.narrow) .words{width:137%}}
+/* phones: closed cards are all as tall as the longest one, with the button on the same line in each */
+#experience .flow .slide:not(.open) .copy{min-height:var(--copyh,0);display:flex;flex-direction:column}#experience .flow .slide:not(.open) .sum{flex:1;display:flex;flex-direction:column;align-items:flex-start}#experience .flow .slide:not(.open) .sum .more{margin-top:auto}#experience .flow .slide:not(.open) .sum p:last-of-type{margin-bottom:1em}
 
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
@@ -2330,7 +2332,6 @@ if(!self.LOADING)box.remove();else{requestAnimationFrame(count);for(const e of['
     <h3><span>Senior Data Analyst &amp; Research</span> <span>at Officience</span></h3>
     <div class="sum">
      <p><b>Main Projects:</b> <b>Market Research and Economic Information.</b></p>
-     <p><b>Enterprise Data Research &amp; Structuring:</b> Analyzed, validated, and maintained complex organizational hierarchies and business data across ~80,000 global enterprises ($100M+ annual revenue), building strong foundations in data literacy and information architecture.</p>
      <button type="button" class="more" aria-expanded="false">View More Detail <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.750 12h16.500M13.500 5.250 20.250 12l-6.750 6.750"/></svg></button>
     </div>
     <div class="words">
@@ -2347,7 +2348,7 @@ if(!self.LOADING)box.remove();else{requestAnimationFrame(count);for(const e of['
   <article class="slide">
    <div class="glow"></div>
    <div class="art"><img data-logo="pxdio" src="assets/block-pxdio-3021ee9b.webp" fetchpriority="low" decoding="async" width="1387" height="1229" alt="Pxdio logo in a glass block"></div>
-   <div class="tag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 2.900 8 1.500l2.500 1.400M12.200 3.900l1.400.8v2.300M13.600 9.700v1.600l-2.100 1.200M9.300 13.800 8 14.500l-1.300-.7M4.500 12.500l-2.100-1.200V9.700M2.400 7V4.700l1.400-.8M5.300 6.500 8 8l2.700-1.500M8 8v3"/></svg>Oct 2024 – Jul 2025</div>
+   <div class="tag"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 2.900 8 1.500l2.500 1.400M12.200 3.900l1.400.8v2.300M13.600 9.700v1.600l-2.100 1.200M9.300 13.800 8 14.500l-1.300-.7M4.500 12.500l-2.100-1.200V9.700M2.400 7V4.700l1.400-.8M5.300 6.500 8 8l2.700-1.500M8 8v3"/></svg>Jun 2023 – Nov 2025</div>
    <div class="copy">
     <h3><span>UX/UI Designer</span> <span>at Pxdio (Freelance)</span></h3>
     <div class="sum">
@@ -5179,7 +5180,7 @@ function wake(){if(!raf)raf=requestAnimationFrame(tick)}
 function place(p,narrow){
   peek=p;const W=deck.offsetWidth,D=deck.offsetHeight,set=(k,v)=>root.style.setProperty(k,v+'px');
   pad=slides[0].querySelector('.tag').offsetTop;copyTop=slides[0].copy.offsetTop;
-  slides.forEach((el,k)=>{el.cardH=D-rise(k);el.copyH=el.copy.offsetHeight});
+  slides.forEach((el,k)=>{el.cardH=D-rise(N-1);el.copyH=el.copy.offsetHeight});
   const H=slides[N-1].cardH,room=Math.min(...slides.map(el=>el.cardH-pad-el.copyH)); // space above the title
   const aw=narrow?Math.min(W*.47,(room-22)*1387/1229):Math.min(W*.35,H*.86*1387/1229);
   artH=aw*1229/1387;small=narrow?Math.min(1,W*.36/aw):.58;     // narrow: sits above the title, and steps aside when the card opens
@@ -5190,9 +5191,9 @@ function place(p,narrow){
 let foot=0;
 function measureOpen(){
   const vh=view.offsetHeight,m=Math.max(14,vh*.025),D=deck.offsetHeight,dt=deck.getBoundingClientRect().top-view.getBoundingClientRect().top;
+  let full=D;slides.forEach(el=>{const w=el.querySelector('.words');full=Math.max(full,copyTop+w.previousElementSibling.offsetTop+w.offsetHeight+pad)});
   return slides.every(el=>{
     const w=el.querySelector('.words');el.style.setProperty('--under-title',w.previousElementSibling.offsetTop+'px');
-    const full=Math.max(D,copyTop+w.offsetTop+w.offsetHeight+pad);
     el.fullH=full;el.fullY=Math.max(m-dt,Math.min(0,vh-Math.max(m,foot)-full-dt));return full<=vh-m-Math.max(m,foot)})}
 /* One size for all titles: the largest at which the longest still sits on one line */
 function fitTitles(narrow){
@@ -5230,7 +5231,7 @@ function layout(){
   }else{
     root.removeAttribute('style');mode=calm.matches?'still':'flow';
     root.className=calm.matches?'flow':'flow fx'+seenCls;
-    tidy();if(mode==='flow'){io=new IntersectionObserver(es=>es.forEach(e=>{
+    tidy();root.style.setProperty('--copyh',Math.max(...slides.map(el=>el.copy.offsetHeight))+'px');if(mode==='flow'){io=new IntersectionObserver(es=>es.forEach(e=>{
       if(!e.isIntersecting)hide(e.target);                   // fully out of view: reset
       else if(e.intersectionRatio>0)show(e.target,e.boundingClientRect.top<0?-1:1)}),{rootMargin:'0px 0px 0px 0px'});slides.forEach(el=>{el.peek=true;io.observe(el)});
       /* it waits in its first pose until it has cleared the menu at the foot of the screen, then turns: the turn is never missed */
