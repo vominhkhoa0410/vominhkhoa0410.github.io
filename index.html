@@ -703,6 +703,11 @@ html:not(.flat) #s-welcome.off{height:0;top:50%}
 #load p{margin:0;font:600 17px/1.4 var(--k-font);letter-spacing:-.01em}
 /* while it is up, the hero is drawn once behind it, so its entrance finds everything unpacked */
 .warming #home{visibility:visible!important}.warming .scene1{translate:0 0!important}.warming #home :is(.hello,.iam,.name,.roles,.figure,.beams,.fly){opacity:1!important}.warming #home .figure img{filter:brightness(.5)}
+#load{gap:0}#load .steps{margin-bottom:22px}#load b{font:700 clamp(52px,9vw,76px)/1.05 var(--k-font);letter-spacing:-.045em;font-variant-numeric:tabular-nums}#load p{margin-top:8px;color:#dfe9ff}
+/* glass blocks: no waiting. On phones and tablets the block simply is there (the card itself brings it in); in the pile on a computer it lights up in half a second */
+#experience .fx .art{transition:--lit .55s cubic-bezier(.3,.1,.3,1)}#experience .fx .art img{transition:none}#experience .fx .slide:not(.in) .art img{filter:none}
+#experience .flow.fx .slide .art,#experience .flow.fx .slide:not(.in) .art{--lit:120%;transition:none}
+#experience .fx .glow{transition:opacity 1s ease-out}#experience .fx h3 span:first-child{transition-delay:.08s}#experience .fx h3 span:last-child{transition-delay:.18s}#experience .fx .sum{transition-delay:.3s}
 
 /* ===== 6. Projects, personal works, footer ===== */
 /* --- projects: each panel is a night room lit in the project's own colour; devices rise from its floor with the scroll --- */
@@ -1916,15 +1921,18 @@ self.goodMoment=ok=>new Promise(r=>{const t=()=>ok()||self.LOADING||(now()-moved
 self.keepQuiet=ms=>{until=Math.max(until,now()+ms)};
 for(const e of['scroll','touchstart','touchmove','wheel','keydown'])addEventListener(e,()=>{moved=now()},{passive:true,capture:true})}
 </script>
-<div id="load" role="status"><div class="steps" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg></div><p>Waking up the kitten</p></div>
+<div id="load" role="status"><div class="steps" aria-hidden="true"><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg><svg viewBox="0 0 48 48"><g fill="currentColor"><ellipse cx="11" cy="21" rx="4.800" ry="6.200" transform="rotate(-24 11 21)"/><ellipse cx="19" cy="12" rx="4.800" ry="6.600" transform="rotate(-8 19 12)"/><ellipse cx="29.500" cy="12" rx="4.800" ry="6.600" transform="rotate(8 29.500 12)"/><ellipse cx="37.500" cy="21" rx="4.800" ry="6.200" transform="rotate(24 37.500 21)"/><path d="M24.200 22c6 0 11.800 7.600 11.800 12.800 0 4.200-3.400 5.600-6.400 5.200-2-.3-3.400-1-5.400-1s-3.400.7-5.400 1c-3 .4-6.400-1-6.400-5.200C12.400 29.600 18.200 22 24.200 22Z"/></g></svg></div><b aria-hidden="true">0%</b><p>Waking up the kitten</p></div>
 <script>/* The loading screen: a few paw prints while everything that is heavy to make is made: the kitten, the badge, the glass blocks, the first view of the hero.
    It goes as soon as all is ready, or after nine seconds at the latest; what is missing then is made later, in quiet moments. */
 {const box=document.getElementById('load'),P=[...box.querySelectorAll('svg')],still=matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]motion/.test(location.search);
-const left=new Set(['kitten','badge','blocks','hero','pictures']),all=left.size,born=performance.now();let raf=0,shown=0;
+const left=new Set(['kitten','badge','blocks','hero','pictures']),all=left.size,born=performance.now();
 self.LOADING=!self.DEEP&&!still;
-const end=()=>{if(!self.LOADING)return;self.LOADING=false;P.forEach(p=>p.classList.add('on'));box.classList.add('gone');setTimeout(()=>box.remove(),700)};
-self.LOAD={left,done(n){if(!left.delete(n))return;const k=Math.round((1-left.size/all)*P.length);P.forEach((p,i)=>p.classList.toggle('on',i<k));if(!left.size)setTimeout(end,Math.max(120,900-(performance.now()-born)))}};
-if(!self.LOADING)box.remove();else{for(const e of['touchmove','wheel'])box.addEventListener(e,x=>x.preventDefault(),{passive:false});
+/* the number runs towards what is really done and creeps a little while a longer job is at work */
+const num=box.querySelector('b');let at=0,then=born;const count=n=>{if(!self.LOADING)return;const done=(1-left.size/all)*100,cap=left.size?Math.min(99,done+100/all*.85):100,dt=Math.min(.1,(n-then)/1000);then=n;
+  at=at<done?Math.min(done,at+Math.max(40,(done-at)*7)*dt):Math.min(cap,at+(cap-at)*.45*dt);num.textContent=Math.floor(at)+'%';P.forEach((p,i)=>p.classList.toggle('on',at>=(i+.5)*20));if(at>=100)end();else requestAnimationFrame(count)};
+const end=()=>{if(!self.LOADING)return;self.LOADING=false;num.textContent='100%';P.forEach(p=>p.classList.add('on'));box.classList.add('gone');setTimeout(()=>box.remove(),700)};
+self.LOAD={left,done(n){if(!left.delete(n))return;if(!left.size)setTimeout(end,1500)}};      // the number takes it to 100 and opens the page; this is only in case no picture is drawn
+if(!self.LOADING)box.remove();else{requestAnimationFrame(count);for(const e of['touchmove','wheel'])box.addEventListener(e,x=>x.preventDefault(),{passive:false});
   addEventListener('keydown',e=>{if(self.LOADING&&/^(Arrow|Page|Home|End| )/.test(e.key))e.preventDefault()});setTimeout(end,9000);
   const look=setInterval(()=>{if(self.kittenReady||self.KITTEN?.live===true){clearInterval(look);LOAD.done('kitten')}if(!self.LOADING)clearInterval(look)},60)}}
 </script>
@@ -3493,7 +3501,7 @@ function render(y){
     if(vis){const set=(k,v)=>ghost.style.setProperty(k,v+'px');set('--x',mix(row.x+30,c.x,e));set('--y',mix(row.y,c.y,e));set('--w',mix(row.w-60,c.w,e));set('--h',mix(row.h,c.h,e));
       {const w=mix(row.w-60,c.w,e),h=mix(row.h,c.h,e),x=mix(row.x+30,c.x,e),yy=mix(row.y,c.y,e);set('--gx',x-w*.04);set('--gy',yy+h*.62);ghost.style.setProperty('--gw',w*1.08/100);ghost.style.setProperty('--gh',h*.62/100)}
       ghost.style.opacity=Math.min(part(r,.3,.42),1-part(r,.84,.98))}
-    if(SHOW.exp){deck.style.opacity=r<1?io(part(r,.72,.9)):'';if(r>.74)window.EXP?.see();head.style.filter=r<1?`opacity(${part(r,.6,.8)})`:''}
+    if(SHOW.exp){deck.style.opacity=r<1?io(part(r,.72,.9)):'';if(r>.66)window.EXP?.see();head.style.filter=r<1?`opacity(${part(r,.6,.8)})`:''}
   }else if(window.EXP&&t.expTop-y<H*.75)EXP.see();
 
   if(!SHOW.exp&&pull.style.visibility==='visible')pull.style.visibility='hidden';
@@ -4661,7 +4669,7 @@ let lead=0;                                               // scroll spent on the
 const goal=()=>Math.min(step*(N-1),Math.max(0,-root.getBoundingClientRect().top-lead));
 const left=k=>k?Math.min(travel,Math.max(0,k*step-pos)):0; // px card k still has to climb
 const show=(el,dir=1)=>{if(el.classList.contains('in'))return;
-  el.classList.toggle('rev',dir<0);el.way=dir;void el.offsetWidth;el.classList.add('in');el.born=performance.now()+250;LINE.start(el);el.film?.();blocks()};
+  el.classList.toggle('rev',dir<0);el.way=dir;void el.offsetWidth;el.classList.add('in');el.born=el.peek?Infinity:performance.now();LINE.start(el);el.film?.();blocks()};
 const hide=el=>{el.classList.remove('in');el.calmFilm?.();LINE.stop(el);if(el.open)toggle(el,false);el.o=0};
 /* View More Detail: the card on top grows upwards over the pile and the heading, and the full text comes in */
 let openAt=0;
@@ -4784,7 +4792,7 @@ function draw(){
     {const m=`translateY(${(el.cardH-pad-el.copyH-copyTop)*(1-o)}px)`;if(was.m!==m){was.m=m;el.copy.style.transform=m}}if(el.fullY<-12)most=Math.max(most,o);
     el.classList.toggle('gone',depth>=1);el.strip.tabIndex=depth>=1?0:-1;
     if(off||depth>=1){hide(el);el.wasUnder=depth>=1}           // buried or off screen: reset, so it plays again
-    else if(seen&&y<=travel*START&&depth<=1-START){show(el,el.wasUnder?-1:1);el.wasUnder=false}
+    else if(seen&&y<=travel*.76&&depth<=.8){show(el,el.wasUnder?-1:1);el.wasUnder=false}
   });
   deck.style.setProperty('--pile',Math.min(1,cover.slice(1).reduce((a,b)=>a+b,0)/2)*(1-most));
   head.style.opacity=most?1-Math.min(1,most*1.6):'';blocks()}
@@ -4855,7 +4863,9 @@ function layout(){
     root.className=calm.matches?'flow':'flow fx'+seenCls;
     tidy();if(mode==='flow'){io=new IntersectionObserver(es=>es.forEach(e=>{
       if(!e.isIntersecting)hide(e.target);                   // fully out of view: reset
-      else if(e.intersectionRatio>0)show(e.target,e.boundingClientRect.top<0?-1:1)}),{rootMargin:'0px 0px -18% 0px'});slides.forEach(el=>io.observe(el))}
+      else if(e.intersectionRatio>0)show(e.target,e.boundingClientRect.top<0?-1:1)}),{rootMargin:'0px 0px 0px 0px'});slides.forEach(el=>{el.peek=true;io.observe(el)});
+      /* it waits in its first pose until it has cleared the menu at the foot of the screen, then turns: the turn is never missed */
+      const turn=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&el.born===Infinity){el.born=performance.now();blocks()}}),{rootMargin:'-5% 0px -15% 0px'});slides.forEach(el=>turn.observe(el));const off=io.disconnect.bind(io);io.disconnect=()=>{turn.disconnect();slides.forEach(el=>{el.peek=false});off()}}
   }
   DIR.after(mode==='pin'?{lead,len:step*(N-1)+view.offsetHeight*REST*.6}:null)}
 
@@ -4871,7 +4881,7 @@ root.addEventListener('focusin',e=>{ // keyboard users land on the card that hol
   if(mode==='pin'&&k>=0&&Math.round(goal()/step)!==k)scrollTo(0,root.getBoundingClientRect().top+scrollY+lead+k*step)});
 start3D();layout();
 document.fonts?.ready.then(layout);
-window.EXP={layout,wake:blocks,see(){if(seen)return;seen=true;root.classList.add('seen');setTimeout(()=>mode==='pin'&&draw(),250)}};
+window.EXP={layout,wake:blocks,see(){if(seen)return;seen=true;root.classList.add('seen');mode==='pin'&&draw()}};
 }
 </script>
 
