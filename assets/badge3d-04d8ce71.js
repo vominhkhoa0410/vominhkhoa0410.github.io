@@ -4219,7 +4219,7 @@ function fit() {
   U = b.height / H; over = Math.round(U * 3); cx = b.left - a.left + b.width / 2; cy = b.top - a.top + b.height / 2;
   // The canvas covers only the area the badge can swing through, not the whole page
   const reach = Math.ceil(U * 4.1); left = Math.max(0, Math.floor(cx - reach)); vw = Math.min(a.width, Math.ceil(cx + reach)) - left;
-  vh = Math.ceil(Math.min(a.height, cy + b.height / 2 + 170)) + over; dirty = true; canvas.style.top = -over + 'px'; canvas.style.webkitMaskImage = canvas.style.maskImage = `linear-gradient(transparent 4px,#000 ${Math.round(over * .86)}px)`;
+  vh = Math.ceil(Math.min(a.height, cy + b.height / 2 + 170)) + over; dirty = true; canvas.style.top = -over + 'px'; canvas.style.setProperty('--over', over + 'px');
   canvas.style.left = left + 'px'; renderer.setPixelRatio(sharp); renderer.setSize(vw, vh);
   const dist = 15; camera.aspect = vw / vh; camera.fov = 2 * Math.atan(vh / U / 2 / dist) * 180 / Math.PI;
   camera.position.set((left + vw / 2 - cx) / U, (cy + over - vh / 2) / U, dist); camera.updateProjectionMatrix();
