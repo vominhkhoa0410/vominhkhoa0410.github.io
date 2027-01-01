@@ -1896,7 +1896,17 @@ if(/apple/i.test(navigator.vendor||''))LITE.calm=true;else if(matchMedia('(point
 if(!soft)try{const g=document.createElement('canvas').getContext('webgl2'),x=g&&g.getExtension('WEBGL_debug_renderer_info');const r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';soft=!g||/swiftshader|basic render|llvmpipe|software/i.test(r)?'no graphics card':!never&&/Intel\(R\) HD Graphics|GMA|Mali-(4|T|G3|G5[12])|Adreno \(TM\) ([1-4]\d\d|5[01]\d|61\d)|PowerVR|GeForce (GT )?[2-7]\d\dM?\b|Radeon\(TM\) R[2-5]|Radeon HD/i.test(r)?'weak graphics':'';g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){soft='no graphics card'}
 if(soft)LITE.go(soft)}
 /* the heavy scripts are files beside this page, fetched only where they are used */
-{const F={"badge3d":"assets/badge3d-af5e2a98.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{})}
+{const F={"badge3d":"assets/badge3d-882bfd72.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{});
+/* building the 3D badge and the glass blocks keeps a phone busy for a moment each. They are fetched early but built one by one, while nobody scrolls and the hero is not making its entrance;
+   at the latest when their own section is on screen */
+const jobs=[];let moved=0,until=2500,busy=false,timer=0;const now=()=>performance.now();
+const look=()=>{timer=0;if(busy||!jobs.length)return;const quiet=now()-moved>700&&now()>until,i=quiet?0:jobs.findIndex(j=>j.due());
+  if(i<0){timer=setTimeout(look,120);return}busy=true;const j=jobs.splice(i,1)[0];Promise.race([Promise.resolve().then(j.go).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]).then(()=>{busy=false;timer=setTimeout(look,250)})};
+self.whenQuiet=(name,go,due)=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=F[name];document.head.append(l);jobs.push({go,due});if(!timer&&!busy)timer=setTimeout(look,0)};
+/* wait for a good moment inside one piece of work: ok() says that now is fine even though the rest of the page is not at rest */
+self.goodMoment=ok=>new Promise(r=>{const t=()=>ok()||(now()-moved>700&&now()>until)?r():setTimeout(t,90);t()});
+self.keepQuiet=ms=>{until=Math.max(until,now()+ms)};
+for(const e of['scroll','touchstart','touchmove','wheel','keydown'])addEventListener(e,()=>{moved=now()},{passive:true,capture:true})}
 </script>
 <div id="s-welcome"><div id="stage">
   <canvas id="paws" aria-hidden="true"></canvas>
@@ -3936,7 +3946,9 @@ async function start(){
   const get=async u=>{const [h,b]=u.split(/,(.*)/s),raw=atob(b),n=new Uint8Array(raw.length);for(let i=0;i<n.length;i++)n[i]=raw.charCodeAt(i);return new Response(n,{headers:{'content-type':h.slice(5).split(';')[0]}})};
   const pic=async u=>createImageBitmap(await (await get(u)).blob(),{premultiplyAlpha:'premultiply'});
   await need('cat3d');
+  const mine=()=>(SHOW.welcome&&scrollY<4)||SHOW.foot; await goodMoment(mine);      // the page is already on its way to the hero: the photo stays, the live kitten is made later
   const [skin,glint,hair]=await Promise.all([pic(CAT3D[0]),pic(CAT3D[1]),get(CAT3D[2]).then(r=>r.json())]);
+  await goodMoment(mine);
   hair.unshift(...hair.splice(-10)); // whiskers first, so thinning the coat never drops them
   const make=(v,f,names)=>{
     const pr=gl.createProgram();
@@ -4101,7 +4113,7 @@ if (anim) Promise.race([
   new Promise(r => setTimeout(r, 2500)),
 ]).then(() => { ready = true; if (want) begin(); });
 let ready = false, want = false, played = false;
-function begin() { if (!played) { played = true; play(); } }
+function begin() { if (!played) { played = true; self.keepQuiet?.(4200); play(); } }
 window.HERO = { enter() { want = true; if (anim && ready) begin(); } };
 
 function play() {
@@ -4267,7 +4279,7 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
 }
 
 if (LITE.on && LITE.films) fallback(); else {
-  need('badge3d').catch(() => window.BADGE || fallback());
+  whenQuiet('badge3d', () => need('badge3d').catch(() => window.BADGE || fallback()).then(() => window.BADGE?.built), () => SHOW.badge);
   LITE.then(() => { if (!LITE.films) return; const t = setInterval(() => { if (SHOW.badge || !window.BADGE) return; clearInterval(t); if (!BADGE.end) return; BADGE.end(); hit.style.cssText = ''; fallback(); }, 400); });
 }
 }</script>
@@ -4665,13 +4677,13 @@ function start3D(){
   if(calm.matches)return;
   if(LITE.on&&LITE.films)return blockFilms();
   LITE.then(()=>{if(!LITE.films)return;const t=setInterval(()=>{if(SHOW.exp)return;clearInterval(t);const g=gl;gl=null;live=false;root.classList.remove('live','wait');slides.forEach(el=>{watch.unobserve(el);el.cv?.remove()});g?.end();blockFilms()},400)});
-  root.classList.add('wait');const giveUp=setTimeout(()=>root.classList.remove('wait'),6000);
-  need('blocks3d').then(()=>Blocks).then(m=>{
+  root.classList.add('wait');let giveUp=0;
+  whenQuiet('blocks3d',()=>{giveUp=setTimeout(()=>root.classList.remove('wait'),6000);return need('blocks3d').then(()=>Blocks).then(m=>{
     return m.createBlocks().then(g=>{if(LITE.on&&LITE.films){g.end();throw 0}gl=g;({spinAt,settled,sway}=m);
     slides.forEach(el=>{el.cv=document.createElement('canvas');el.cv.setAttribute('aria-hidden','true');el.querySelector('.art').append(el.cv);watch.observe(el)});
     clearTimeout(giveUp);live=true;root.classList.remove('wait');root.classList.add('live');
     const now=performance.now();slides.forEach(el=>{if(el.classList.contains('in'))el.born=now});blocks()});
-  }).catch(()=>{clearTimeout(giveUp);gl=null;root.classList.remove('wait')})}
+  }).catch(()=>{clearTimeout(giveUp);gl=null;root.classList.remove('wait')})},()=>SHOW.exp)}
 let live=false;
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
 document.addEventListener('visibilitychange',blocks);

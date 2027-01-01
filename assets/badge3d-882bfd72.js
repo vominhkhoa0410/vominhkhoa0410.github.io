@@ -4328,8 +4328,9 @@ async function start() {
   new ResizeObserver(fit).observe(stage);
   new IntersectionObserver(es => run(es.at(-1).isIntersecting)).observe(stage);
 }
-start().catch(e => { console.error(e); fallback(); });
+const built = start().catch(e => { console.error(e); fallback(); });
 if (SHOW.badge) window.BADGE.enter();
+window.BADGE.built = built;
 window.BADGE.end = () => { run(false); ended = true; renderer.dispose(); renderer.forceContextLoss(); };
 })();
 
