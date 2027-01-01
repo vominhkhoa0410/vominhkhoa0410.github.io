@@ -4008,8 +4008,8 @@ let renderer;
 try { if (!THREE) throw 0; renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); }
 catch { return fallback(); } // no WebGL or no library: show a still badge
 function fallback() { // the picture badge waits for its scene, then drops in
-  let done = false; const go = () => { if (!done) { done = true; flatBadge(); } };
-  window.BADGE = { enter: go, leave() {} }; if (SHOW.badge) go();
+  let b = null; const go = () => { if (b) b.drop(); else b = flatBadge(); };
+  window.BADGE = { enter: go, leave(now) { b?.lift(now); } }; if (SHOW.badge) go();
 }
 function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sways and flips without WebGL
   canvas.remove();
@@ -4018,8 +4018,12 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   const hang = slot.querySelector('.hang'), turn = slot.querySelector('.turn'), tip = $('tip'), label = b.getAttribute('aria-label');
   const play = (el, frames, o) => still ? null : el.animate(frames, o);
   const sway = (a, o) => play(hang, [0, a, -a * .7, a * .42, -a * .22, a * .08, 0].map(r => ({ rotate: r + 'deg', easing: 'ease-in-out' })), { duration: 3600, ...o });
-  play(hang, [{ translate: '0 -230%', easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 7%', offset: .55, easing: 'ease-out' }, { translate: '0 -2%', offset: .78, easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 1250, fill: 'backwards' });
-  sway(3.2, { delay: 650 });
+  let fall = null, out = false; const AWAY = '0 -230%';
+  const drop = () => { const first = !fall; if (!first && !out) return; out = false; fall?.cancel(); hang.getAnimations().forEach(x => x.cancel()); hang.style.translate = ''; b.style.pointerEvents = '';
+    fall = play(hang, [{ translate: AWAY, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 7%', offset: .55, easing: 'ease-out' }, { translate: '0 -2%', offset: .78, easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 1250, fill: 'backwards' }); sway(3.2, { delay: 650 }); };
+  const lift = now => { if (still || out) return; out = true; const from = getComputedStyle(hang).translate; fall?.cancel(); hang.style.translate = AWAY; b.style.pointerEvents = 'none'; tip.classList.remove('on');
+    if (!now) { fall = play(hang, [{ translate: from === 'none' ? '0 0' : from, easing: 'ease-in-out' }, { translate: '0 6%', offset: .24, easing: 'cubic-bezier(.45,0,.85,.5)' }, { translate: AWAY }], { duration: 950 }); sway(-2.4, { duration: 1400 }); } };
+  drop();
   let n = 0, t = 0, rock = null;
   const flip = () => { n++; turn.style.transform = `perspective(1500px) rotateY(${n * 180}deg)`; sway(2);
     b.setAttribute('aria-label', n % 2 ? 'Employee badge, showing the back: QR code to behance.net/khoavo97, vominhkhoa0410@gmail.com, +84 0928 289 489. Press to flip.' : label); };
@@ -4032,6 +4036,7 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   b.onpointerup = b.onpointercancel = stop;
   b.onclick = () => { if (!held) flip(); held = false; };
   b.oncontextmenu = e => e.preventDefault();
+  return { drop, lift };
 }
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
@@ -4139,7 +4144,7 @@ const REST_Y = H / 2 - TOP;                // hook contact point at rest
 const pts = Array.from({ length: SEG + 3 }, () => ({ p: new THREE.Vector3(), o: new THREE.Vector3(), w: 1, len: 0 }));
 const joint = pts[SEG], hole = pts[SEG + 1], mass = pts[SEG + 2];
 hole.w = .5; mass.w = .22; pts[0].w = 0;
-let anchorRest = 5, anchorY = 5, anchorV = 0, dropping = !still, yaw = 0, yawV = 0, goal = 0, time = 0;
+let anchorRest = 5, anchorY = 5, anchorV = 0, dropping = !still, lifting = false, yaw = 0, yawV = 0, goal = 0, time = 0;
 const pull = { on: false, x: 0, y: 0, k: 0 };
 
 function layChain(y) {
@@ -4162,6 +4167,7 @@ function step() {
     anchorY += anchorV * DT;
     if (anchorY < anchorRest + .5 && Math.abs(anchorV) < .002 && Math.abs(anchorY - anchorRest) < .002) { anchorY = anchorRest; dropping = false; }
   }
+  if (lifting) { anchorV += 30 * DT; anchorY += anchorV * DT; }
   pts[0].p.y = anchorY;
   for (let i = 1; i < pts.length; i++) {
     const q = pts[i], x = q.p.x, y = q.p.y, z = q.p.z, k = MOTION.damping;
@@ -4289,13 +4295,14 @@ function placeTip() {
 let held = !still, ready = false, last = 0, owed = 0, loop = 0, drawn = 0, slow = 0;
 function frame(now) {
   loop = requestAnimationFrame(frame);
+  if (lifting && (!SHOW.about || anchorY >= anchorRest + MOTION.dropHeight)) wind();
   if (held || !SHOW.about) { last = now; return; }
   const gap = now - last; last = now;
   owed += Math.min(.05, gap / 1000 || 0);
   while (owed >= DT) { step(); owed -= DT; }
 
   // At rest only the faint drift is left: draw that at about 30 fps, or not at all with reduced motion
-  const busy = dropping || press || at.on || Math.abs(yawV) > .12 || mass.p.distanceTo(mass.o) / DT > .35;
+  const busy = dropping || lifting || press || at.on || Math.abs(yawV) > .12 || mass.p.distanceTo(mass.o) / DT > .35;
   if (!dirty && ((!busy && (still || now - drawn < 30)) || now - drawn < 12)) return;
   drawn = now; dirty = false;
   pose(); scene.updateMatrixWorld(); placeHit(); placeTip(); renderer.render(scene, camera);
@@ -4308,10 +4315,11 @@ let ended = false;
 const run = on => { if (ended) return; // no work while the section is off screen
   cancelAnimationFrame(loop); if (on) loop = requestAnimationFrame(t => { last = t; owed = 0; frame(t); });
 };
-let want = false;
+let want = false, lifted = 0;
+const wind = () => { lifting = false; held = true; dropping = true; anchorV = 0; anchorY = anchorRest + MOTION.dropHeight; layChain(anchorY); yaw = goal - .9; yawV = 0; push(.7, .6); pose(); scene.updateMatrixWorld(); placeHit(); renderer.render(scene, camera); };
 window.BADGE = { // the page tells the badge when to drop in, and winds it back up when you scroll away
-  enter() { want = true; if (ready) held = false; },
-  leave() { want = false; if (still || !ready || held) return; held = true; dropping = true; anchorV = 0; anchorY = anchorRest + MOTION.dropHeight; layChain(anchorY); yaw = goal - .9; yawV = 0; push(.7, .6); pose(); scene.updateMatrixWorld(); placeHit(); renderer.render(scene, camera); }
+  enter() { want = true; if (!ready) return; if (lifting) { if (performance.now() - lifted > 1300) wind(); lifting = false; dropping = true; } held = false; },
+  leave(now) { want = false; if (still || !ready || held) return; if (now || !SHOW.about) return wind(); if (lifting) return; lifting = true; dropping = false; lifted = performance.now(); anchorV = -3.2; push(-.9, .5); } // seen: the strap gives a little, then pulls the card up, the drop played backwards
 };
 async function start() {
   const css = $('fonts');

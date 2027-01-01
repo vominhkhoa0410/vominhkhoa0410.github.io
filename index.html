@@ -2178,7 +2178,7 @@ if(/apple/i.test(navigator.vendor||''))LITE.calm=true;else if(matchMedia('(point
 if(!soft)try{const g=document.createElement('canvas').getContext('webgl2'),x=g&&g.getExtension('WEBGL_debug_renderer_info');const r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';soft=!g||/swiftshader|basic render|llvmpipe|software/i.test(r)?'no graphics card':!never&&/Intel\(R\) HD Graphics|GMA|Mali-(4|T|G3|G5[12])|Adreno \(TM\) ([1-4]\d\d|5[01]\d|61\d)|PowerVR|GeForce (GT )?[2-7]\d\dM?\b|Radeon\(TM\) R[2-5]|Radeon HD/i.test(r)?'weak graphics':'';g&&g.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){soft='no graphics card'}
 if(soft)LITE.go(soft)}
 /* the heavy scripts are files beside this page, fetched only where they are used */
-{const F={"badge3d":"assets/badge3d-04d8ce71.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{});
+{const F={"badge3d":"assets/badge3d-e92daed8.js","blocks3d":"assets/blocks3d-fafcd060.js","cat3d":"assets/cat3d-a9c41933.js"},P={};self.need=n=>P[n]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=F[n];s.onload=ok;s.onerror=()=>no(Error('missing '+F[n]));document.head.append(s)});if(!LITE.on)need('cat3d').catch(()=>{});
 /* building the 3D badge and the glass blocks keeps a phone busy for a moment each. They are fetched early but built one by one, while nobody scrolls and the hero is not making its entrance;
    at the latest when their own section is on screen */
 const jobs=[];let moved=0,until=2500,busy=false,timer=0;const now=()=>performance.now();
@@ -3851,8 +3851,8 @@ function render(y){
   /* the badge drops in every time its scene comes into view, from above or from below; once it is out of sight it is wound up again */
   {const foot=t.about+rect.slot.y+rect.slot.h;
     if(t.gather!=null?y>mix(t.gather,t.exp,.68):y>foot+H*.05)on.low=true;else if(t.gather!=null?y<mix(t.gather,t.exp,.40):y<foot-rect.slot.h*.45)on.low=false;
-    const hang=on.low||q<.14?false:q>.3?true:!!on.badge;
-    if(hang!==!!on.badge){on.badge=SHOW.badge=hang;hang?window.BADGE?.enter():window.BADGE?.leave()}}
+    const w=on.q??1;on.q=q;const hang=on.low||q<.2?false:q>.6?true:q<=.3?!!on.badge:w<=.3?true:w>=.6?w===1&&on.badge==null:!!on.badge;   // it drops on the way down past .3 and is pulled up on the way back past .6, while there is still room to see it go
+    if(hang!==!!on.badge){on.badge=SHOW.badge=hang;hang?window.BADGE?.enter():window.BADGE?.leave(on.low)}}
   if(SHOW.about){
     once('about',q>.55,()=>{stage.classList.add('on');setTimeout(()=>window.CONTACTS?.sweep(),1600)},()=>stage.classList.remove('on'));
   }else if(y<=t.hero+1&&on.about){on.about=false;stage.classList.remove('on')}
@@ -4663,8 +4663,8 @@ window.ASSETS = {
 <script>{ // The badge: a live 3D one, or, in the light version, the same badge from pictures: it drops, sways and flips
 const MOTION = { holdMs: 260 }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById('ab-' + id), slot = $('slot'), canvas = $('gl'), hit = $('hit');
 function fallback() { // the picture badge waits for its scene, then drops in
-  let done = false; const go = () => { if (!done) { done = true; flatBadge(); } };
-  window.BADGE = { enter: go, leave() {} }; if (SHOW.badge) go();
+  let b = null; const go = () => { if (b) b.drop(); else b = flatBadge(); };
+  window.BADGE = { enter: go, leave(now) { b?.lift(now); } }; if (SHOW.badge) go();
 }
 function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sways and flips without WebGL
   canvas.remove();
@@ -4673,8 +4673,12 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   const hang = slot.querySelector('.hang'), turn = slot.querySelector('.turn'), tip = $('tip'), label = b.getAttribute('aria-label');
   const play = (el, frames, o) => still ? null : el.animate(frames, o);
   const sway = (a, o) => play(hang, [0, a, -a * .7, a * .42, -a * .22, a * .08, 0].map(r => ({ rotate: r + 'deg', easing: 'ease-in-out' })), { duration: 3600, ...o });
-  play(hang, [{ translate: '0 -230%', easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 7%', offset: .55, easing: 'ease-out' }, { translate: '0 -2%', offset: .78, easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 1250, fill: 'backwards' });
-  sway(3.2, { delay: 650 });
+  let fall = null, out = false; const AWAY = '0 -230%';
+  const drop = () => { const first = !fall; if (!first && !out) return; out = false; fall?.cancel(); hang.getAnimations().forEach(x => x.cancel()); hang.style.translate = ''; b.style.pointerEvents = '';
+    fall = play(hang, [{ translate: AWAY, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 7%', offset: .55, easing: 'ease-out' }, { translate: '0 -2%', offset: .78, easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 1250, fill: 'backwards' }); sway(3.2, { delay: 650 }); };
+  const lift = now => { if (still || out) return; out = true; const from = getComputedStyle(hang).translate; fall?.cancel(); hang.style.translate = AWAY; b.style.pointerEvents = 'none'; tip.classList.remove('on');
+    if (!now) { fall = play(hang, [{ translate: from === 'none' ? '0 0' : from, easing: 'ease-in-out' }, { translate: '0 6%', offset: .24, easing: 'cubic-bezier(.45,0,.85,.5)' }, { translate: AWAY }], { duration: 950 }); sway(-2.4, { duration: 1400 }); } };
+  drop();
   let n = 0, t = 0, rock = null;
   const flip = () => { n++; turn.style.transform = `perspective(1500px) rotateY(${n * 180}deg)`; sway(2);
     b.setAttribute('aria-label', n % 2 ? 'Employee badge, showing the back: QR code to behance.net/khoavo97, vominhkhoa0410@gmail.com, +84 0928 289 489. Press to flip.' : label); };
@@ -4687,6 +4691,7 @@ function flatBadge() { // same badge from pictures, moved with CSS 3D: drops, sw
   b.onpointerup = b.onpointercancel = stop;
   b.onclick = () => { if (!held) flip(); held = false; };
   b.oncontextmenu = e => e.preventDefault();
+  return { drop, lift };
 }
 
 if (LITE.on && LITE.films) { fallback(); LOAD.done('badge'); } else {
